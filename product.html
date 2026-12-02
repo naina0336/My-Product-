@@ -1,1 +1,128 @@
-abc
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details | Pink Paradise</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="header.js" defer></script>
+  <script src="footer.js" defer></script>
+</head>
+<body>
+
+  <div id="header"></div>
+
+  <main class="product-details">
+    <div class="details-image">
+      <img id="product-image" src="" alt="Product">
+    </div>
+
+    <div class="details-info">
+      <p class="small-heading">PINK PARADISE COLLECTION</p>
+      <h1 id="product-name">Product Name</h1>
+      <h2 id="product-price">Rs. 0</h2>
+      <p id="product-description"></p>
+
+      <label for="quantity">Quantity:</label>
+      <input type="number" id="quantity" value="1" min="1" max="10">
+
+      <button class="shop-btn" onclick="addToCart()">
+        Add to Cart
+      </button>
+
+      <p id="cart-message"></p>
+      <a href="index.html" class="back-link">← Continue Shopping</a>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script>
+    const products = {
+      handbag: {
+        name: "Pink Handbag",
+        price: 2500,
+        image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=700",
+        description: "A beautiful and stylish handbag for everyday use."
+      },
+
+      shoes: {
+        name: "Fashion Shoes",
+        price: 3000,
+        image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd?w=700",
+        description: "Comfortable and fashionable shoes for your style."
+      },
+
+      jewellery: {
+        name: "Beautiful Jewellery",
+        price: 1500,
+        image: "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=700",
+        description: "Elegant jewellery to complete your look."
+      },
+
+      outfit: {
+        name: "Fashion Outfit",
+        price: 4000,
+        image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=700",
+        description: "A lovely outfit for a fashionable appearance."
+      }
+    };
+
+    const productId = new URLSearchParams(window.location.search).get("id");
+    const product = products[productId];
+
+    if (product) {
+      document.getElementById("product-name").textContent = product.name;
+      document.getElementById("product-price").textContent =
+        "Rs. " + product.price.toLocaleString();
+      document.getElementById("product-image").src = product.image;
+      document.getElementById("product-description").textContent =
+        product.description;
+      document.title = product.name + " | Pink Paradise";
+    } else {
+      document.getElementById("product-name").textContent = "Product Not Found";
+      document.getElementById("product-description").textContent =
+        "Please return to our homepage and select a product.";
+      document.getElementById("product-image").style.display = "none";
+    }
+
+    function addToCart() {
+      if (!product) return;
+
+      const quantity = Number(document.getElementById("quantity").value);
+
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+        alert("Please select a quantity from 1 to 10.");
+        return;
+      }
+
+      let cart = JSON.parse(localStorage.getItem("shoppingCart") || "[]");
+
+      const existing = cart.find(item => item.id === productId);
+
+      if (existing) {
+        if (existing.quantity + quantity > 10) {
+          alert("Maximum quantity is 10 per product.");
+          return;
+        }
+        existing.quantity += quantity;
+      } else {
+        cart.push({
+          id: productId,
+          name: product.name,
+          price: product.price,
+          quantity: quantity
+        });
+      }
+
+      localStorage.setItem("shoppingCart", JSON.stringify(cart));
+
+      document.getElementById("cart-message").textContent =
+        "Product added to your shopping cart!";
+    }
+  </script>
+
+</body>
+</html>
+
