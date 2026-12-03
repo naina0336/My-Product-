@@ -1,3 +1,10 @@
-
-[]
-
+[
+  {
+    "id": "product-1796274174317",
+    "name": "Shoes",
+    "price": 2700,
+    "category": "Shoes",
+    "description": "Very Comfortable to use",
+    "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/shoes-1796274171665.jpg"
+  }
+]
