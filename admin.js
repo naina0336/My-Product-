@@ -72,6 +72,11 @@ document.getElementById("login-form").addEventListener("submit", async event => 
     return;
   }
 
+  if (!token) {
+    status.textContent = "Please enter your GitHub token.";
+    return;
+  }
+
   status.textContent = "Connecting to GitHub...";
 
   try {
@@ -142,6 +147,12 @@ async function loadProducts() {
       throw new Error("products.json must contain a JSON array.");
     }
 
+    // Keep older products compatible
+    products = products.map(product => ({
+      ...product,
+      featured: product.featured === true
+    }));
+
   } catch (error) {
     if (error.message.includes("Not Found")) {
       products = [];
@@ -162,25 +173,33 @@ function renderProducts() {
   list.innerHTML = "";
 
   if (products.length === 0) {
-    list.innerHTML = "<tr><td colspan='4'>No products yet.</td></tr>";
+    list.innerHTML = "<tr><td colspan='5'>No products yet.</td></tr>";
     return;
   }
 
   products.forEach(product => {
     const row = document.createElement("tr");
 
+    // Product image
     const imageCell = document.createElement("td");
     const image = document.createElement("img");
     image.src = product.image;
     image.alt = product.name;
     imageCell.appendChild(image);
 
+    // Product name
     const nameCell = document.createElement("td");
     nameCell.textContent = product.name;
 
+    // Product price
     const priceCell = document.createElement("td");
     priceCell.textContent = "Rs. " + Number(product.price).toLocaleString();
 
+    // Featured status
+    const featuredCell = document.createElement("td");
+    featuredCell.textContent = product.featured ? "Yes" : "No";
+
+    // Action buttons
     const actionCell = document.createElement("td");
 
     const editButton = document.createElement("button");
@@ -196,7 +215,15 @@ function renderProducts() {
     deleteButton.addEventListener("click", () => deleteProduct(product.id));
 
     actionCell.append(editButton, deleteButton);
-    row.append(imageCell, nameCell, priceCell, actionCell);
+
+    row.append(
+      imageCell,
+      nameCell,
+      priceCell,
+      featuredCell,
+      actionCell
+    );
+
     list.appendChild(row);
   });
 }
@@ -267,6 +294,9 @@ document.getElementById("product-form").addEventListener("submit", async event =
   const category = document.getElementById("product-category").value.trim();
   const description = document.getElementById("product-description").value.trim();
 
+  // Get Featured checkbox value
+  const featured = document.getElementById("product-featured").checked;
+
   if (!name || !category || !description || !Number.isFinite(price) || price <= 0) {
     status.textContent = "Please enter valid product information.";
     return;
@@ -289,7 +319,8 @@ document.getElementById("product-form").addEventListener("submit", async event =
       price,
       category,
       description,
-      image
+      image,
+      featured: featured
     };
 
     if (editingId) {
@@ -327,6 +358,10 @@ function editProduct(id) {
   document.getElementById("product-category").value = product.category;
   document.getElementById("product-description").value = product.description;
 
+  // Restore Featured checkbox value
+  document.getElementById("product-featured").checked =
+    product.featured === true;
+
   const preview = document.getElementById("image-preview");
   preview.src = product.image;
   preview.classList.remove("admin-hidden");
@@ -350,8 +385,10 @@ async function deleteProduct(id) {
 
   try {
     products = products.filter(item => item.id !== id);
+
     await saveProducts();
     renderProducts();
+
     status.textContent = "Product deleted successfully.";
 
   } catch (error) {
@@ -367,6 +404,9 @@ function resetProductForm() {
 
   document.getElementById("product-form").reset();
   document.getElementById("product-id").value = "";
+
+  // Uncheck Featured checkbox
+  document.getElementById("product-featured").checked = false;
 
   document.getElementById("form-heading").textContent = "Add New Product";
   document.getElementById("save-button").textContent = "Add Product";
@@ -391,6 +431,7 @@ document.getElementById("logout-button").addEventListener("click", () => {
   githubToken = "";
   products = [];
   productsFileSha = null;
+
   resetProductForm();
 
   document.getElementById("dashboard").classList.add("admin-hidden");
@@ -398,4 +439,3 @@ document.getElementById("logout-button").addEventListener("click", () => {
   document.getElementById("github-token").value = "";
   document.getElementById("login-status").textContent = "Disconnected.";
 });
-
