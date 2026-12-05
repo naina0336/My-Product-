@@ -39,10 +39,27 @@
       border: 1px solid #ddd;
       border-radius: 8px;
       font: inherit;
+      box-sizing: border-box;
     }
 
     .admin-form textarea {
       min-height: 100px;
+    }
+
+    .featured-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #444;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .featured-checkbox input {
+      width: 18px;
+      height: 18px;
+      accent-color: #e75480;
+      cursor: pointer;
     }
 
     .admin-button {
@@ -128,6 +145,7 @@
     <h1>Pink Paradise Admin Dashboard</h1>
     <p>Manage your online store.</p>
 
+    <!-- GitHub Connection -->
     <section class="admin-box" id="login-section">
       <h2>Connect to GitHub</h2>
 
@@ -158,16 +176,19 @@
       </p>
     </section>
 
+    <!-- Dashboard -->
     <section id="dashboard" class="admin-hidden">
 
       <section class="admin-box">
         <h2>Product Management</h2>
         <p id="connection-status"></p>
+
         <button class="admin-button admin-secondary" id="logout-button">
           Disconnect
         </button>
       </section>
 
+      <!-- Add Product -->
       <section class="admin-box">
         <h2 id="form-heading">Add New Product</h2>
 
@@ -204,14 +225,26 @@
             required
           ></textarea>
 
+          <!-- Featured Product Checkbox -->
+          <label class="featured-checkbox">
+            <input type="checkbox" id="product-featured">
+            Feature this product on homepage
+          </label>
+
+          <!-- Product Image -->
           <label for="product-image">Upload Product Image</label>
+
           <input
             type="file"
             id="product-image"
             accept="image/png,image/jpeg,image/webp"
           >
 
-          <img id="image-preview" class="admin-hidden" alt="Image preview">
+          <img
+            id="image-preview"
+            class="admin-hidden"
+            alt="Image preview"
+          >
 
           <button class="admin-button" type="submit" id="save-button">
             Add Product
@@ -230,6 +263,7 @@
         <p class="admin-status" id="product-status"></p>
       </section>
 
+      <!-- All Products -->
       <section class="admin-box">
         <h2>All Products</h2>
 
@@ -240,9 +274,11 @@
                 <th>Image</th>
                 <th>Name</th>
                 <th>Price</th>
+                <th>Featured</th>
                 <th>Actions</th>
               </tr>
             </thead>
+
             <tbody id="product-list"></tbody>
           </table>
         </div>
@@ -258,4 +294,3 @@
 
 </body>
 </html>
-
