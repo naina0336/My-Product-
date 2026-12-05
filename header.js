@@ -10,8 +10,8 @@ document.getElementById("header").innerHTML = `
     <a href="index.html#footer">Contact</a>
   </nav>
 
-  <a href="cart.html" class="cart-link">
-    🛍 My Cart
+  <a href="product.html?id=handbag&cart=open" class="cart-link">
+    My Cart
   </a>
 </header>
 `;
