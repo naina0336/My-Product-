@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="header.js" defer></script>
   <script src="footer.js" defer></script>
+  <script src="cart.js" defer></script>
 </head>
 <body>
 
@@ -20,109 +21,72 @@
 
     <div class="details-info">
       <p class="small-heading">PINK PARADISE COLLECTION</p>
-      <h1 id="product-name">Product Name</h1>
-      <h2 id="product-price">Rs. 0</h2>
+      <h1 id="product-name">Loading product...</h1>
+      <h2 id="product-price"></h2>
       <p id="product-description"></p>
 
       <label for="quantity">Quantity:</label>
       <input type="number" id="quantity" value="1" min="1" max="10">
 
-      <button class="shop-btn" onclick="addToCart()">
+      <button class="shop-btn" id="add-cart-button" type="button">
         Add to Cart
       </button>
 
-      <p id="cart-message"></p>
+      <p id="cart-message" aria-live="polite"></p>
       <a href="index.html" class="back-link">← Continue Shopping</a>
     </div>
   </main>
 
+  <!-- Floating cart button -->
+  <button class="cart-floating-button" id="open-cart" type="button">
+    My Cart <span id="cart-count">0</span>
+  </button>
+
+  <!-- Dark background behind the cart -->
+  <div class="cart-overlay" id="cart-overlay"></div>
+
+  <!-- Sliding cart menu -->
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart" aria-hidden="true">
+    <div class="cart-header">
+      <h2>My Shopping Cart</h2>
+      <button class="cart-close" id="close-cart" type="button" aria-label="Close cart">×</button>
+    </div>
+
+    <div class="cart-items" id="cart-items">
+      <p>Your cart is empty.</p>
+    </div>
+
+    <div class="cart-total">
+      <strong>Total:</strong>
+      <strong id="cart-total">Rs. 0</strong>
+    </div>
+
+    <form id="customer-form" class="customer-form">
+      <h3>Delivery Details</h3>
+
+      <label for="customer-name">Your Name</label>
+      <input
+        type="text"
+        id="customer-name"
+        placeholder="Enter your name"
+        required
+      >
+
+      <label for="customer-address">Delivery Address</label>
+      <textarea
+        id="customer-address"
+        placeholder="Enter your complete delivery address"
+        rows="3"
+        required
+      ></textarea>
+
+      <button class="whatsapp-order-button" type="submit">
+        Order on WhatsApp
+      </button>
+    </form>
+  </aside>
+
   <div id="footer"></div>
-
-  <script>
-    const products = {
-      handbag: {
-        name: "Pink Handbag",
-        price: 2500,
-        image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=700",
-        description: "A beautiful and stylish handbag for everyday use."
-      },
-
-      shoes: {
-        name: "Fashion Shoes",
-        price: 3000,
-        image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd?w=700",
-        description: "Comfortable and fashionable shoes for your style."
-      },
-
-      jewellery: {
-        name: "Beautiful Jewellery",
-        price: 1500,
-        image: "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=700",
-        description: "Elegant jewellery to complete your look."
-      },
-
-      outfit: {
-        name: "Fashion Outfit",
-        price: 4000,
-        image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=700",
-        description: "A lovely outfit for a fashionable appearance."
-      }
-    };
-
-    const productId = new URLSearchParams(window.location.search).get("id");
-    const product = products[productId];
-
-    if (product) {
-      document.getElementById("product-name").textContent = product.name;
-      document.getElementById("product-price").textContent =
-        "Rs. " + product.price.toLocaleString();
-      document.getElementById("product-image").src = product.image;
-      document.getElementById("product-description").textContent =
-        product.description;
-      document.title = product.name + " | Pink Paradise";
-    } else {
-      document.getElementById("product-name").textContent = "Product Not Found";
-      document.getElementById("product-description").textContent =
-        "Please return to our homepage and select a product.";
-      document.getElementById("product-image").style.display = "none";
-    }
-
-    function addToCart() {
-      if (!product) return;
-
-      const quantity = Number(document.getElementById("quantity").value);
-
-      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
-        alert("Please select a quantity from 1 to 10.");
-        return;
-      }
-
-      let cart = JSON.parse(localStorage.getItem("shoppingCart") || "[]");
-
-      const existing = cart.find(item => item.id === productId);
-
-      if (existing) {
-        if (existing.quantity + quantity > 10) {
-          alert("Maximum quantity is 10 per product.");
-          return;
-        }
-        existing.quantity += quantity;
-      } else {
-        cart.push({
-          id: productId,
-          name: product.name,
-          price: product.price,
-          quantity: quantity
-        });
-      }
-
-      localStorage.setItem("shoppingCart", JSON.stringify(cart));
-
-      document.getElementById("cart-message").textContent =
-        "Product added to your shopping cart!";
-    }
-  </script>
 
 </body>
 </html>
-
