@@ -4,103 +4,124 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Pink Paradise | Online Store</title>
+
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="images/logo.png">
+
   <script src="header.js" defer></script>
   <script src="footer.js" defer></script>
+  <script src="featured.js" defer></script>
 </head>
+
 <body>
 
   <div id="header"></div>
 
   <main>
+
+    <!-- HERO SECTION -->
     <section class="hero">
       <div class="hero-content">
         <p class="small-heading">WELCOME TO PINK PARADISE</p>
+
         <h1>Find Your Perfect Style</h1>
+
         <p>Discover amazing products at amazing prices.</p>
+
         <a href="#products" class="shop-btn">Shop Now</a>
       </div>
     </section>
 
-    <section class="categories">
+
+    <!-- CATEGORIES SECTION -->
+    <section class="categories" id="categories">
+
       <h2>Shop By Category</h2>
+
       <div class="category-grid">
+
         <div class="category-card">
-          <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500" alt="Clothing">
+          <img
+            src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500"
+            alt="Clothing"
+          >
           <h3>Clothing</h3>
         </div>
+
         <div class="category-card">
-          <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd?w=500" alt="Shoes">
+          <img
+            src="https://images.unsplash.com/photo-1543163521-1bf539c55dd?w=500"
+            alt="Shoes"
+          >
           <h3>Shoes</h3>
         </div>
+
         <div class="category-card">
-          <img src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=500" alt="Jewellery">
+          <img
+            src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=500"
+            alt="Jewellery"
+          >
           <h3>Jewellery</h3>
         </div>
+
       </div>
+
     </section>
 
+
+    <!-- FEATURED PRODUCTS SECTION -->
     <section class="products" id="products">
+
       <h2>Featured Products</h2>
 
-      <div class="product-grid">
+      <p class="featured-description">
+        Discover our specially selected products.
+      </p>
 
-        <div class="product-card">
-          <img src="https://images.unsplash.com/photo-1548624149-f6b6f2b3c9a5?w=500" alt="Pink handbag">
-          <h3>Pink Handbag</h3>
-          <p>Rs. 2,500</p>
-          <button onclick="addToCart('Pink Handbag', 2500)">Add to Cart</button>
-        </div>
+      <div class="product-grid" id="featured-products">
 
-        <div class="product-card">
-          <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd?w=500" alt="Fashion shoes">
-          <h3>Fashion Shoes</h3>
-          <p>Rs. 3,000</p>
-          <button onclick="addToCart('Fashion Shoes', 3000)">Add to Cart</button>
-        </div>
-
-        <div class="product-card">
-          <img src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=500" alt="Jewellery">
-          <h3>Beautiful Jewellery</h3>
-          <p>Rs. 1,500</p>
-          <button onclick="addToCart('Beautiful Jewellery', 1500)">Add to Cart</button>
-        </div>
-
-        <div class="product-card">
-          <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=500" alt="Fashion outfit">
-          <h3>Fashion Outfit</h3>
-          <p>Rs. 4,000</p>
-          <button onclick="addToCart('Fashion Outfit', 4000)">Add to Cart</button>
-        </div>
+        <p>Loading featured products...</p>
 
       </div>
+
     </section>
 
+
+    <!-- NEWSLETTER SECTION -->
     <section class="newsletter">
+
       <h2>Stay Updated!</h2>
+
       <p>Subscribe to receive our latest offers.</p>
+
       <form onsubmit="subscribe(event)">
-        <input type="email" placeholder="Enter your email" required>
+
+        <input
+          type="email"
+          placeholder="Enter your email"
+          required
+        >
+
         <button type="submit">Subscribe</button>
+
       </form>
+
     </section>
+
   </main>
 
   <div id="footer"></div>
 
+
+  <!-- NEWSLETTER SCRIPT -->
   <script>
-    let cart = [];
-
-    function addToCart(name, price) {
-      cart.push({name, price});
-      alert(name + " added to your cart!");
-    }
-
     function subscribe(event) {
       event.preventDefault();
+
       alert("Thank you for subscribing!");
+
       event.target.reset();
     }
   </script>
