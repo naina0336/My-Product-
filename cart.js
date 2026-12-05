@@ -293,6 +293,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   loadProduct();
   renderCart();
+  if (new URLSearchParams(window.location.search).get("cart") === "open") {
+  openCart();
+}
 });
 
 
