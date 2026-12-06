@@ -16,5 +16,14 @@
     "description": "very good and easy to were on party very good",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/pinkdress-1796530231339.jpg",
     "featured": true
+  },
+  {
+    "id": "product-1796530336131",
+    "name": "jewelery",
+    "price": 5000,
+    "category": "jewelery",
+    "description": "very good beauty for party",
+    "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/jewelery-1796530319604.jpg",
+    "featured": true
   }
 ]
