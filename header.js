@@ -1,4 +1,3 @@
-
 document.getElementById("header").innerHTML = `
 <header class="header">
 
@@ -8,14 +7,14 @@ document.getElementById("header").innerHTML = `
 
   <nav>
     <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
     <a href="index.html#categories">Categories</a>
-    <a href="index.html#products">Products</a>
-    <a href="product.html?id=handbag">Product Page</a>
+    <a href="index.html#products">Featured</a>
     <a href="index.html#footer">Contact</a>
   </nav>
 
-  <a href="product.html?id=handbag&cart=open" class="cart-link">
-    My Cart
+  <a href="shop.html" class="cart-link">
+    Shop Now
   </a>
 
 </header>
