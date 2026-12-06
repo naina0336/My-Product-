@@ -25,5 +25,14 @@
     "description": "very good beauty for party",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/jewelery-1796530319604.jpg",
     "featured": true
+  },
+  {
+    "id": "product-1796530730089",
+    "name": "outfit",
+    "price": 4799,
+    "category": "outfit",
+    "description": "very beauty for outing",
+    "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/outfit-1796530717408.jpg",
+    "featured": true
   }
 ]
