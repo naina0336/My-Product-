@@ -1,4 +1,3 @@
-
 const GITHUB_OWNER = "naina0336";
 const REPOSITORY = "My-Product-";
 const BRANCH = "main";
@@ -57,6 +56,16 @@ function fileToBase64(file) {
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
+}
+
+// Parse comma-separated values into a clean array
+function parseList(value) {
+  if (!value || !value.trim()) return [];
+
+  return value
+    .split(",")
+    .map(item => item.trim())
+    .filter(item => item.length > 0);
 }
 
 // Connect to GitHub
@@ -150,7 +159,9 @@ async function loadProducts() {
     // Keep older products compatible
     products = products.map(product => ({
       ...product,
-      featured: product.featured === true
+      featured: product.featured === true,
+      sizes: Array.isArray(product.sizes) ? product.sizes : [],
+      colors: Array.isArray(product.colors) ? product.colors : []
     }));
 
   } catch (error) {
@@ -293,8 +304,8 @@ document.getElementById("product-form").addEventListener("submit", async event =
   const price = Number(document.getElementById("product-price").value);
   const category = document.getElementById("product-category").value.trim();
   const description = document.getElementById("product-description").value.trim();
-
-  // Get Featured checkbox value
+  const sizes = parseList(document.getElementById("product-sizes").value);
+  const colors = parseList(document.getElementById("product-colors").value);
   const featured = document.getElementById("product-featured").checked;
 
   if (!name || !category || !description || !Number.isFinite(price) || price <= 0) {
@@ -320,7 +331,9 @@ document.getElementById("product-form").addEventListener("submit", async event =
       category,
       description,
       image,
-      featured: featured
+      featured,
+      sizes,
+      colors
     };
 
     if (editingId) {
@@ -355,8 +368,15 @@ function editProduct(id) {
   document.getElementById("product-id").value = id;
   document.getElementById("product-name").value = product.name;
   document.getElementById("product-price").value = product.price;
-  document.getElementById("product-category").value = product.category;
+  document.getElementById("product-category").value = product.category || "";
   document.getElementById("product-description").value = product.description;
+
+  // Fill sizes and colors
+  document.getElementById("product-sizes").value =
+    Array.isArray(product.sizes) ? product.sizes.join(", ") : "";
+
+  document.getElementById("product-colors").value =
+    Array.isArray(product.colors) ? product.colors.join(", ") : "";
 
   // Restore Featured checkbox value
   document.getElementById("product-featured").checked =
