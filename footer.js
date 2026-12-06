@@ -1,4 +1,3 @@
-
 document.getElementById("footer").innerHTML = `
 <footer class="footer" id="footer">
 
@@ -8,8 +7,9 @@ document.getElementById("footer").innerHTML = `
 
   <div class="footer-links">
     <a href="index.html">Home</a>
-    <a href="index.html#products">Products</a>
+    <a href="shop.html">Shop</a>
     <a href="index.html#categories">Categories</a>
+    <a href="index.html#products">Featured</a>
   </div>
 
   <p class="copyright">
