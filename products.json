@@ -1,65 +1,65 @@
 [
   {
     "id": "product-1796274174317",
-    "name": "Shoes",
+    "name": "Comfortable Fashion Shoes",
     "price": 2000,
     "category": "Shoes",
-    "description": "Very Comfortable to use",
+    "description": "Soft and comfortable shoes perfect for everyday wear. Stylish design that matches any outfit.",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/shoes-1796274171665.jpg",
     "featured": true
   },
   {
     "id": "product-1796530234691",
-    "name": "pinkdress",
+    "name": "Elegant Pink Party Dress",
     "price": 10500,
-    "category": "dress",
-    "description": "very good and easy to were on party very good",
+    "category": "Dresses",
+    "description": "Beautiful pink dress made for parties and special occasions. Easy to wear and very comfortable.",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/pinkdress-1796530231339.jpg",
     "featured": true
   },
   {
     "id": "product-1796530336131",
-    "name": "jewelery",
+    "name": "Party Jewellery Set",
     "price": 5000,
-    "category": "jewelery",
-    "description": "very good beauty for party",
+    "category": "Jewellery",
+    "description": "Elegant jewellery set that adds beauty and shine to your party look.",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/jewelery-1796530319604.jpg",
     "featured": true
   },
   {
     "id": "product-1796530730089",
-    "name": "outfit",
+    "name": "Stylish Casual Outfit",
     "price": 4799,
-    "category": "outfit",
-    "description": "very beauty for outing",
+    "category": "Outfits",
+    "description": "Trendy and comfortable outfit perfect for outings and casual days.",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/outfit-1796530717408.jpg",
     "featured": true
   },
   {
     "id": "product-1796530815376",
-    "name": "dress",
+    "name": "Premium Party Dress",
     "price": 20000,
-    "category": "dress",
-    "description": "very good for party",
+    "category": "Dresses",
+    "description": "High-quality party dress designed to make you stand out at any special event.",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/dress-1796530788469.jpg",
     "featured": true
   },
   {
     "id": "product-1796530887324",
-    "name": "jewelery",
+    "name": "Elegant Jewellery Piece",
     "price": 5000,
-    "category": "jewelery",
-    "description": "very good for party",
+    "category": "Jewellery",
+    "description": "Beautiful jewellery piece that adds a touch of elegance to your party outfit.",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/jewelery-1796530871066.jpg",
-    "featured": true
+    "featured": false
   },
   {
     "id": "product-1796531706303",
-    "name": "dress",
+    "name": "Classic Evening Dress",
     "price": 10000,
-    "category": "dress",
-    "description": "very good",
+    "category": "Dresses",
+    "description": "Classic and elegant evening dress suitable for parties and formal occasions.",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/dress-1796531701827.jpg",
-    "featured": true
+    "featured": false
   }
 ]
