@@ -34,5 +34,14 @@
     "description": "very beauty for outing",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/outfit-1796530717408.jpg",
     "featured": true
+  },
+  {
+    "id": "product-1796530815376",
+    "name": "dress",
+    "price": 20000,
+    "category": "dress",
+    "description": "very good for party",
+    "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/dress-1796530788469.jpg",
+    "featured": true
   }
 ]
