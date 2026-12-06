@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop All Products | Pink Paradise</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="images/logo.png">
+  <script src="header.js" defer></script>
+  <script src="footer.js" defer></script>
+  <script src="shop.js" defer></script>
+</head>
+<body>
+
+  <div id="header"></div>
+
+  <main class="shop-page">
+
+    <section class="shop-header">
+      <h1>Shop All Products</h1>
+      <p id="shop-subtitle">Discover our full collection</p>
+    </section>
+
+    <!-- Category Filter -->
+    <section class="shop-filters">
+      <button class="filter-btn active" data-category="all">All</button>
+      <button class="filter-btn" data-category="Clothing">Clothing</button>
+      <button class="filter-btn" data-category="Shoes">Shoes</button>
+      <button class="filter-btn" data-category="Jewellery">Jewellery</button>
+      <button class="filter-btn" data-category="dress">Dresses</button>
+      <button class="filter-btn" data-category="outfit">Outfits</button>
+      <button class="filter-btn" data-category="jewelery">Jewelery</button>
+    </section>
+
+    <!-- Products Grid -->
+    <section class="products">
+      <div class="product-grid" id="all-products">
+        <p>Loading products...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="footer"></div>
+
+</body>
+</html>
