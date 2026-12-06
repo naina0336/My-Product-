@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,7 +32,8 @@
     }
 
     .admin-form input,
-    .admin-form textarea {
+    .admin-form textarea,
+    .admin-form select {
       width: 100%;
       padding: 13px;
       border: 1px solid #ddd;
@@ -121,6 +121,12 @@
       max-height: 130px;
       object-fit: cover;
       border-radius: 10px;
+    }
+
+    .field-hint {
+      font-size: 13px;
+      color: #777;
+      margin-top: -8px;
     }
 
     @media(max-width:600px) {
@@ -212,18 +218,35 @@
             required
           >
 
-          <input
-            type="text"
-            id="product-category"
-            placeholder="Category"
-            required
-          >
+          <select id="product-category" required>
+            <option value="">Select Category</option>
+            <option value="Dresses">Dresses</option>
+            <option value="Shoes">Shoes</option>
+            <option value="Jewellery">Jewellery</option>
+            <option value="Outfits">Outfits</option>
+          </select>
 
           <textarea
             id="product-description"
             placeholder="Product description"
             required
           ></textarea>
+
+          <!-- Sizes -->
+          <input
+            type="text"
+            id="product-sizes"
+            placeholder="Sizes (e.g. S, M, L, XL or 36, 37, 38)"
+          >
+          <p class="field-hint">Leave empty if product has no sizes. Separate with commas.</p>
+
+          <!-- Colors -->
+          <input
+            type="text"
+            id="product-colors"
+            placeholder="Colors (e.g. Pink, Black, White)"
+          >
+          <p class="field-hint">Leave empty if product has no colors. Separate with commas.</p>
 
           <!-- Featured Product Checkbox -->
           <label class="featured-checkbox">
