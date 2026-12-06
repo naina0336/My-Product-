@@ -6,7 +6,9 @@
     "category": "Shoes",
     "description": "Soft and comfortable shoes perfect for everyday wear. Stylish design that matches any outfit.",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/shoes-1796274171665.jpg",
-    "featured": true
+    "featured": true,
+    "sizes": ["36", "37", "38", "39", "40", "41"],
+    "colors": ["Black", "White", "Pink", "Beige"]
   },
   {
     "id": "product-1796530234691",
@@ -15,7 +17,9 @@
     "category": "Dresses",
     "description": "Beautiful pink dress made for parties and special occasions. Easy to wear and very comfortable.",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/pinkdress-1796530231339.jpg",
-    "featured": true
+    "featured": true,
+    "sizes": ["S", "M", "L", "XL"],
+    "colors": ["Pink", "Red", "White"]
   },
   {
     "id": "product-1796530336131",
@@ -24,7 +28,9 @@
     "category": "Jewellery",
     "description": "Elegant jewellery set that adds beauty and shine to your party look.",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/jewelery-1796530319604.jpg",
-    "featured": true
+    "featured": true,
+    "sizes": [],
+    "colors": ["Gold", "Silver", "Rose Gold"]
   },
   {
     "id": "product-1796530730089",
@@ -33,7 +39,9 @@
     "category": "Outfits",
     "description": "Trendy and comfortable outfit perfect for outings and casual days.",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/outfit-1796530717408.jpg",
-    "featured": true
+    "featured": true,
+    "sizes": ["S", "M", "L", "XL"],
+    "colors": ["Blue", "Black", "Pink", "White"]
   },
   {
     "id": "product-1796530815376",
@@ -42,7 +50,9 @@
     "category": "Dresses",
     "description": "High-quality party dress designed to make you stand out at any special event.",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/dress-1796530788469.jpg",
-    "featured": true
+    "featured": true,
+    "sizes": ["S", "M", "L", "XL"],
+    "colors": ["Black", "Maroon", "Navy"]
   },
   {
     "id": "product-1796530887324",
@@ -51,7 +61,9 @@
     "category": "Jewellery",
     "description": "Beautiful jewellery piece that adds a touch of elegance to your party outfit.",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/jewelery-1796530871066.jpg",
-    "featured": false
+    "featured": false,
+    "sizes": [],
+    "colors": ["Gold", "Silver"]
   },
   {
     "id": "product-1796531706303",
@@ -60,6 +72,8 @@
     "category": "Dresses",
     "description": "Classic and elegant evening dress suitable for parties and formal occasions.",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/dress-1796531701827.jpg",
-    "featured": false
+    "featured": false,
+    "sizes": ["S", "M", "L", "XL"],
+    "colors": ["Black", "Green", "Wine"]
   }
 ]
