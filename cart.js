@@ -2,6 +2,8 @@ const WHATSAPP_NUMBER = "971525561330";
 const CART_KEY = "shoppingCart";
 
 let currentProduct = null;
+let selectedSize = null;
+let selectedColor = null;
 
 function getCart() {
   try {
@@ -63,6 +65,8 @@ async function loadProduct() {
   }
 
   currentProduct = product;
+  selectedSize = null;
+  selectedColor = null;
 
   productNameEl.textContent = product.name;
 
@@ -76,10 +80,106 @@ async function loadProduct() {
   if (descEl) descEl.textContent = product.description || "";
 
   document.title = product.name + " | Pink Paradise";
+
+  // Render size options
+  renderSizeOptions(product.sizes || []);
+
+  // Render color options
+  renderColorOptions(product.colors || []);
+}
+
+function renderSizeOptions(sizes) {
+  const section = document.getElementById("size-section");
+  const container = document.getElementById("size-options");
+
+  if (!section || !container) return;
+
+  container.replaceChildren();
+
+  if (!sizes || sizes.length === 0) {
+    section.style.display = "none";
+    selectedSize = null;
+    return;
+  }
+
+  section.style.display = "block";
+
+  sizes.forEach(size => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option-btn";
+    btn.textContent = size;
+    btn.dataset.value = size;
+
+    btn.addEventListener("click", () => {
+      container.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedSize = size;
+    });
+
+    container.appendChild(btn);
+  });
+
+  // Auto-select first size
+  if (sizes.length > 0) {
+    container.querySelector(".option-btn").classList.add("selected");
+    selectedSize = sizes[0];
+  }
+}
+
+function renderColorOptions(colors) {
+  const section = document.getElementById("color-section");
+  const container = document.getElementById("color-options");
+
+  if (!section || !container) return;
+
+  container.replaceChildren();
+
+  if (!colors || colors.length === 0) {
+    section.style.display = "none";
+    selectedColor = null;
+    return;
+  }
+
+  section.style.display = "block";
+
+  colors.forEach(color => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option-btn";
+    btn.textContent = color;
+    btn.dataset.value = color;
+
+    btn.addEventListener("click", () => {
+      container.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedColor = color;
+    });
+
+    container.appendChild(btn);
+  });
+
+  // Auto-select first color
+  if (colors.length > 0) {
+    container.querySelector(".option-btn").classList.add("selected");
+    selectedColor = colors[0];
+  }
 }
 
 function addToCart() {
   if (!currentProduct) return;
+
+  // Validate size if product has sizes
+  if (currentProduct.sizes && currentProduct.sizes.length > 0 && !selectedSize) {
+    alert("Please select a size.");
+    return;
+  }
+
+  // Validate color if product has colors
+  if (currentProduct.colors && currentProduct.colors.length > 0 && !selectedColor) {
+    alert("Please select a color.");
+    return;
+  }
 
   const quantityInput = document.getElementById("quantity");
   const quantity = quantityInput ? Number(quantityInput.value) : 1;
@@ -90,24 +190,31 @@ function addToCart() {
   }
 
   const cart = getCart();
-  const id = String(currentProduct.id);
-  const existing = cart.find(item => String(item.id) === id);
+
+  // Unique key based on product + size + color
+  const cartId = currentProduct.id +
+    (selectedSize ? "-" + selectedSize : "") +
+    (selectedColor ? "-" + selectedColor : "");
+
+  const existing = cart.find(item => item.cartId === cartId);
 
   if (existing) {
     if (Number(existing.quantity) + quantity > 10) {
-      alert("Maximum quantity is 10 per product.");
+      alert("Maximum quantity is 10 per product option.");
       return;
     }
 
     existing.quantity = Number(existing.quantity) + quantity;
-    existing.image = currentProduct.image || existing.image || "";
   } else {
     cart.push({
-      id,
+      cartId,
+      id: currentProduct.id,
       name: currentProduct.name,
       price: Number(currentProduct.price),
       image: currentProduct.image || "",
-      quantity
+      quantity,
+      size: selectedSize || "",
+      color: selectedColor || ""
     });
   }
 
@@ -115,7 +222,15 @@ function addToCart() {
 
   const messageEl = document.getElementById("cart-message");
   if (messageEl) {
-    messageEl.textContent = "Product added to your cart!";
+    let msg = "Product added to your cart!";
+    if (selectedSize || selectedColor) {
+      msg += " (";
+      if (selectedSize) msg += "Size: " + selectedSize;
+      if (selectedSize && selectedColor) msg += ", ";
+      if (selectedColor) msg += "Color: " + selectedColor;
+      msg += ")";
+    }
+    messageEl.textContent = msg;
   }
 }
 
@@ -180,6 +295,14 @@ function renderCart() {
     const name = document.createElement("h4");
     name.textContent = item.name;
 
+    // Show size and color
+    const options = document.createElement("p");
+    options.className = "cart-item-options";
+    let optionText = [];
+    if (item.size) optionText.push("Size: " + item.size);
+    if (item.color) optionText.push("Color: " + item.color);
+    options.textContent = optionText.join(" | ") || "";
+
     const price = document.createElement("p");
     price.textContent = formatPrice(item.price);
 
@@ -190,7 +313,7 @@ function renderCart() {
     minus.type = "button";
     minus.textContent = "−";
     minus.setAttribute("aria-label", "Decrease quantity");
-    minus.addEventListener("click", () => changeQuantity(item.id, -1));
+    minus.addEventListener("click", () => changeQuantity(item.cartId, -1));
 
     const number = document.createElement("span");
     number.textContent = item.quantity;
@@ -199,7 +322,7 @@ function renderCart() {
     plus.type = "button";
     plus.textContent = "+";
     plus.setAttribute("aria-label", "Increase quantity");
-    plus.addEventListener("click", () => changeQuantity(item.id, 1));
+    plus.addEventListener("click", () => changeQuantity(item.cartId, 1));
 
     quantity.append(minus, number, plus);
 
@@ -207,17 +330,17 @@ function renderCart() {
     remove.type = "button";
     remove.className = "remove-cart-item";
     remove.textContent = "Remove";
-    remove.addEventListener("click", () => removeItem(item.id));
+    remove.addEventListener("click", () => removeItem(item.cartId));
 
-    details.append(name, price, quantity, remove);
+    details.append(name, options, price, quantity, remove);
     row.appendChild(details);
     itemsContainer.appendChild(row);
   });
 }
 
-function changeQuantity(id, amount) {
+function changeQuantity(cartId, amount) {
   const cart = getCart();
-  const item = cart.find(product => String(product.id) === String(id));
+  const item = cart.find(product => product.cartId === cartId);
 
   if (!item) return;
 
@@ -229,8 +352,8 @@ function changeQuantity(id, amount) {
   saveCart(cart);
 }
 
-function removeItem(id) {
-  const cart = getCart().filter(item => String(item.id) !== String(id));
+function removeItem(cartId) {
+  const cart = getCart().filter(item => item.cartId !== cartId);
   saveCart(cart);
 }
 
@@ -260,7 +383,12 @@ function sendWhatsAppOrder(event) {
   cart.forEach((item, index) => {
     message +=
       (index + 1) + ". " + item.name +
-      "\nQuantity: " + item.quantity +
+      "\nQuantity: " + item.quantity;
+
+    if (item.size) message += "\nSize: " + item.size;
+    if (item.color) message += "\nColor: " + item.color;
+
+    message +=
       "\nPrice: " + formatPrice(item.price) +
       "\nSubtotal: " + formatPrice(item.price * item.quantity) +
       "\n\n";
