@@ -7,5 +7,14 @@
     "description": "Very Comfortable to use",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/shoes-1796274171665.jpg",
     "featured": true
+  },
+  {
+    "id": "product-1796530234691",
+    "name": "pinkdress",
+    "price": 10500,
+    "category": "dress",
+    "description": "very good and easy to were on party very good",
+    "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/pinkdress-1796530231339.jpg",
+    "featured": true
   }
 ]
