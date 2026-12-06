@@ -52,5 +52,14 @@
     "description": "very good for party",
     "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/jewelery-1796530871066.jpg",
     "featured": true
+  },
+  {
+    "id": "product-1796531706303",
+    "name": "dress",
+    "price": 10000,
+    "category": "dress",
+    "description": "very good",
+    "image": "https://raw.githubusercontent.com/naina0336/My-Product-/main/images/dress-1796531701827.jpg",
+    "featured": true
   }
 ]
