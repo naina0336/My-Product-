@@ -1,38 +1,5 @@
-
-
 const WHATSAPP_NUMBER = "971525561330";
 const CART_KEY = "shoppingCart";
-
-const sampleProducts = {
-  handbag: {
-    id: "handbag",
-    name: "Pink Handbag",
-    price: 2500,
-    image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=700",
-    description: "A beautiful and stylish handbag for everyday use."
-  },
-  shoes: {
-    id: "shoes",
-    name: "Fashion Shoes",
-    price: 3000,
-    image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd?w=700",
-    description: "Comfortable and fashionable shoes for your style."
-  },
-  jewellery: {
-    id: "jewellery",
-    name: "Beautiful Jewellery",
-    price: 1500,
-    image: "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=700",
-    description: "Elegant jewellery to complete your look."
-  },
-  outfit: {
-    id: "outfit",
-    name: "Fashion Outfit",
-    price: 4000,
-    image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=700",
-    description: "A lovely outfit for a fashionable appearance."
-  }
-};
 
 let currentProduct = null;
 
@@ -61,8 +28,11 @@ function getTotal(cart) {
   );
 }
 
-// Load product from products.json, with old sample products as fallback.
+// Load product only on product page
 async function loadProduct() {
+  const productNameEl = document.getElementById("product-name");
+  if (!productNameEl) return; // Not on product page
+
   const productId = new URLSearchParams(window.location.search).get("id");
 
   let product = null;
@@ -78,37 +48,41 @@ async function loadProduct() {
       }
     }
   } catch (error) {
-    console.log("Could not load products.json. Checking sample products.");
+    console.log("Could not load products.json");
   }
 
   if (!product) {
-    product = sampleProducts[productId];
-  }
-
-  if (!product) {
-    document.getElementById("product-name").textContent = "Product Not Found";
-    document.getElementById("product-description").textContent =
-      "Please return to our homepage and select a product.";
-    document.getElementById("product-image").style.display = "none";
-    document.getElementById("add-cart-button").disabled = true;
+    productNameEl.textContent = "Product Not Found";
+    const desc = document.getElementById("product-description");
+    if (desc) desc.textContent = "Please return to our homepage and select a product.";
+    const img = document.getElementById("product-image");
+    if (img) img.style.display = "none";
+    const btn = document.getElementById("add-cart-button");
+    if (btn) btn.disabled = true;
     return;
   }
 
   currentProduct = product;
 
-  document.getElementById("product-name").textContent = product.name;
-  document.getElementById("product-price").textContent =
-    formatPrice(product.price);
-  document.getElementById("product-image").src = product.image || "";
-  document.getElementById("product-description").textContent =
-    product.description || "";
+  productNameEl.textContent = product.name;
+
+  const priceEl = document.getElementById("product-price");
+  if (priceEl) priceEl.textContent = formatPrice(product.price);
+
+  const imageEl = document.getElementById("product-image");
+  if (imageEl) imageEl.src = product.image || "";
+
+  const descEl = document.getElementById("product-description");
+  if (descEl) descEl.textContent = product.description || "";
+
   document.title = product.name + " | Pink Paradise";
 }
 
 function addToCart() {
   if (!currentProduct) return;
 
-  const quantity = Number(document.getElementById("quantity").value);
+  const quantityInput = document.getElementById("quantity");
+  const quantity = quantityInput ? Number(quantityInput.value) : 1;
 
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
     alert("Please select a quantity from 1 to 10.");
@@ -138,30 +112,47 @@ function addToCart() {
   }
 
   saveCart(cart);
-  document.getElementById("cart-message").textContent =
-    "Product added to your cart!";
+
+  const messageEl = document.getElementById("cart-message");
+  if (messageEl) {
+    messageEl.textContent = "Product added to your cart!";
+  }
 }
 
 function openCart() {
-  document.getElementById("cart-drawer").classList.add("cart-open");
-  document.getElementById("cart-overlay").classList.add("overlay-visible");
-  document.getElementById("cart-drawer").setAttribute("aria-hidden", "false");
+  const drawer = document.getElementById("cart-drawer");
+  const overlay = document.getElementById("cart-overlay");
+
+  if (drawer) {
+    drawer.classList.add("cart-open");
+    drawer.setAttribute("aria-hidden", "false");
+  }
+  if (overlay) overlay.classList.add("overlay-visible");
 }
 
 function closeCart() {
-  document.getElementById("cart-drawer").classList.remove("cart-open");
-  document.getElementById("cart-overlay").classList.remove("overlay-visible");
-  document.getElementById("cart-drawer").setAttribute("aria-hidden", "true");
+  const drawer = document.getElementById("cart-drawer");
+  const overlay = document.getElementById("cart-overlay");
+
+  if (drawer) {
+    drawer.classList.remove("cart-open");
+    drawer.setAttribute("aria-hidden", "true");
+  }
+  if (overlay) overlay.classList.remove("overlay-visible");
 }
 
 function renderCart() {
   const cart = getCart();
   const itemsContainer = document.getElementById("cart-items");
+  const countEl = document.getElementById("cart-count");
+  const totalEl = document.getElementById("cart-total");
+
+  if (!itemsContainer) return;
+
   const count = cart.reduce((sum, item) => sum + Number(item.quantity), 0);
 
-  document.getElementById("cart-count").textContent = count;
-  document.getElementById("cart-total").textContent =
-    formatPrice(getTotal(cart));
+  if (countEl) countEl.textContent = count;
+  if (totalEl) totalEl.textContent = formatPrice(getTotal(cart));
 
   itemsContainer.replaceChildren();
 
@@ -282,20 +273,41 @@ function sendWhatsAppOrder(event) {
     "?text=" + encodeURIComponent(message);
 
   window.open(whatsappURL, "_blank", "noopener,noreferrer");
+
+  // Clear the cart after successful order
+  localStorage.removeItem(CART_KEY);
+  renderCart();
+
+  // Reset form
+  const form = document.getElementById("customer-form");
+  if (form) form.reset();
+
+  // Close cart after short delay
+  setTimeout(() => {
+    closeCart();
+  }, 500);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  document.getElementById("add-cart-button").addEventListener("click", addToCart);
-  document.getElementById("open-cart").addEventListener("click", openCart);
-  document.getElementById("close-cart").addEventListener("click", closeCart);
-  document.getElementById("cart-overlay").addEventListener("click", closeCart);
-  document.getElementById("customer-form").addEventListener("submit", sendWhatsAppOrder);
+  // Cart open / close buttons
+  const openBtn = document.getElementById("open-cart");
+  const closeBtn = document.getElementById("close-cart");
+  const overlay = document.getElementById("cart-overlay");
+  const form = document.getElementById("customer-form");
+  const addBtn = document.getElementById("add-cart-button");
 
+  if (openBtn) openBtn.addEventListener("click", openCart);
+  if (closeBtn) closeBtn.addEventListener("click", closeCart);
+  if (overlay) overlay.addEventListener("click", closeCart);
+  if (form) form.addEventListener("submit", sendWhatsAppOrder);
+  if (addBtn) addBtn.addEventListener("click", addToCart);
+
+  // Only load product details if we are on the product page
   loadProduct();
   renderCart();
+
+  // Open cart automatically if URL has ?cart=open
   if (new URLSearchParams(window.location.search).get("cart") === "open") {
-  openCart();
-}
+    openCart();
+  }
 });
-
-
