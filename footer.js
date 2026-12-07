@@ -32,10 +32,11 @@ document.getElementById("footer").innerHTML = `
     <div class="footer-col">
       <h3>Follow Us</h3>
       <div class="social-links">
-        <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/hijabianstudio/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.facebook.com/hijabianstudio" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.tiktok.com/@hijabianstudio" target="_blank" rel="noopener">TikTok</a>
+        <a href="https://www.youtube.com/@hijabianstudio" target="_blank" rel="noopener">YouTube</a>
         <a href="https://wa.me/971525561330" target="_blank" rel="noopener">WhatsApp</a>
-        <a href="https://www.tiktok.com/" target="_blank" rel="noopener">TikTok</a>
       </div>
     </div>
 
