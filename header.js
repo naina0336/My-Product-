@@ -2,7 +2,7 @@ document.getElementById("header").innerHTML = `
 <header class="header">
 
   <a href="index.html" class="logo">
-    Pink Paradise
+    Blue Paradise
   </a>
 
   <nav>
