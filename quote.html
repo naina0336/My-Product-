@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request a Quote | Tehreem Building Material</title>
+  <meta name="description" content="Request a quotation for building materials from Tehreem Building Material via WhatsApp.">
+  <link rel="icon" href="Logo.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <section class="page-hero">
+    <h1>Request a Quote</h1>
+    <p>Tell us what you need and we will respond on WhatsApp</p>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="form-card">
+        <form id="quote-form">
+          <div class="form-group">
+            <label for="name">Your Name *</label>
+            <input type="text" id="name" name="name" required>
+            <div class="form-error" id="name-error">Please enter your name</div>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number *</label>
+            <input type="tel" id="phone" name="phone" required placeholder="+971 5X XXX XXXX">
+            <div class="form-error" id="phone-error">Please enter a valid phone number</div>
+          </div>
+
+          <div class="form-group">
+            <label for="product">Product Required *</label>
+            <select id="product" name="product" required>
+              <option value="">Select a product</option>
+              <option value="Steel Pipes">Steel Pipes</option>
+              <option value="Fencing Panels">Fencing Panels</option>
+              <option value="Cement Boards">Cement Boards</option>
+              <option value="Plywood">Plywood</option>
+              <option value="Scaffolding">Scaffolding</option>
+              <option value="Whitewood">Whitewood</option>
+              <option value="Wood Pallets">Wood Pallets</option>
+              <option value="Ceramic Tiles">Ceramic Tiles</option>
+              <option value="Other">Other / Multiple items</option>
+            </select>
+            <div class="form-error" id="product-error">Please select a product</div>
+          </div>
+
+          <div class="form-group">
+            <label for="quantity">Quantity *</label>
+            <input type="text" id="quantity" name="quantity" required placeholder="e.g. 50 pieces, 10 sheets">
+            <div class="form-error" id="quantity-error">Please enter the quantity</div>
+          </div>
+
+          <div class="form-group">
+            <label for="message">Additional Requirements</label>
+            <textarea id="message" name="message" placeholder="Sizes, specifications, delivery location, or any other details..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-whatsapp" style="width:100%; justify-content:center;">
+            Send Quote Request via WhatsApp
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer id="site-footer"></footer>
+
+  <script src="script.js"></script>
+  <script src="header.js"></script>
+  <script src="footer.js"></script>
+  <script>
+    document.getElementById("quote-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      // Clear previous errors
+      document.querySelectorAll(".form-error").forEach(el => el.style.display = "none");
+
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const product = document.getElementById("product").value;
+      const quantity = document.getElementById("quantity").value.trim();
+      const message = document.getElementById("message").value.trim();
+
+      let valid = true;
+
+      if (!name) {
+        document.getElementById("name-error").style.display = "block";
+        valid = false;
+      }
+      if (!phone || phone.length < 8) {
+        document.getElementById("phone-error").style.display = "block";
+        valid = false;
+      }
+      if (!product) {
+        document.getElementById("product-error").style.display = "block";
+        valid = false;
+      }
+      if (!quantity) {
+        document.getElementById("quantity-error").style.display = "block";
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      let text = `Hello Tehreem Building Material,\n\nI would like to request a quotation.\n\n`;
+      text += `Name: ${name}\n`;
+      text += `Phone: ${phone}\n`;
+      text += `Product: ${product}\n`;
+      text += `Quantity: ${quantity}\n`;
+      if (message) text += `Additional details: ${message}\n`;
+      text += `\nPlease share the price and availability. Thank you.`;
+
+      openWhatsApp(text);
+    });
+  </script>
+</body>
+</html>
