@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details | Tehreem Building Material</title>
+  <meta name="description" content="View product details and request pricing via WhatsApp.">
+  <link rel="icon" href="Logo.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <section class="section">
+    <div class="container">
+      <div id="product-detail" class="product-detail">
+        <!-- Filled by JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <footer id="site-footer"></footer>
+
+  <script src="products.js"></script>
+  <script src="script.js"></script>
+  <script src="header.js"></script>
+  <script src="footer.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const id = getQueryParam("id");
+      const product = getProductById(id);
+      const container = document.getElementById("product-detail");
+
+      if (!product) {
+        container.innerHTML = `
+          <div style="grid-column:1/-1;text-align:center;">
+            <h2>Product not found</h2>
+            <p><a href="shop.html" class="btn btn-primary">Back to Shop</a></p>
+          </div>
+        `;
+        return;
+      }
+
+      document.title = `${product.name} | Tehreem Building Material`;
+
+      container.innerHTML = `
+        <div>
+          <img src="${encodeURI(product.image)}" alt="${product.name}">
+        </div>
+        <div class="product-info">
+          <h1>${product.name}</h1>
+          <p class="product-meta">Category: ${product.category}</p>
+          <p class="price">Contact for Price</p>
+          <p>${product.description}</p>
+          <div style="margin-top:28px; display:flex; flex-wrap:wrap; gap:12px;">
+            <button class="btn btn-whatsapp" onclick="enquireProduct('${product.name}')">
+              Enquire on WhatsApp
+            </button>
+            <a href="quote.html" class="btn btn-primary">Request a Quote</a>
+            <a href="shop.html" class="btn btn-outline" style="border-color:var(--dark-green);color:var(--dark-green);">Back to Shop</a>
+          </div>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>
