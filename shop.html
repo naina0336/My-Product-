@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop | Tehreem Building Material</title>
+  <meta name="description" content="Browse steel pipes, fencing panels, cement boards, plywood, scaffolding, whitewood, wood pallets and ceramic tiles.">
+  <link rel="icon" href="Logo.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <section class="page-hero">
+    <h1>Our Products</h1>
+    <p>Quality building materials for your projects</p>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="shop-controls">
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="Search products...">
+        </div>
+        <div class="category-filters" id="category-filters">
+          <button class="active" data-category="all">All</button>
+        </div>
+      </div>
+
+      <div class="products-grid" id="shop-grid">
+        <!-- Filled by JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <footer id="site-footer"></footer>
+
+  <script src="products.js"></script>
+  <script src="script.js"></script>
+  <script src="header.js"></script>
+  <script src="footer.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const grid = document.getElementById("shop-grid");
+      const searchInput = document.getElementById("search-input");
+      const filtersContainer = document.getElementById("category-filters");
+
+      // Build category buttons
+      const categories = ["all", ...new Set(products.map(p => p.category))];
+      categories.forEach(cat => {
+        if (cat === "all") return;
+        const btn = document.createElement("button");
+        btn.textContent = cat;
+        btn.dataset.category = cat;
+        filtersContainer.appendChild(btn);
+      });
+
+      let currentCategory = getQueryParam("category") || "all";
+      let searchTerm = "";
+
+      // Activate matching filter from URL
+      document.querySelectorAll("#category-filters button").forEach(btn => {
+        if (btn.dataset.category === currentCategory) {
+          document.querySelector("#category-filters button.active")?.classList.remove("active");
+          btn.classList.add("active");
+        }
+      });
+
+      function renderProducts() {
+        let filtered = getProductsByCategory(currentCategory);
+        if (searchTerm) {
+          const term = searchTerm.toLowerCase();
+          filtered = filtered.filter(p =>
+            p.name.toLowerCase().includes(term) ||
+            p.shortDesc.toLowerCase().includes(term)
+          );
+        }
+
+        grid.innerHTML = "";
+        if (filtered.length === 0) {
+          grid.innerHTML = "<p style='grid-column:1/-1;text-align:center;'>No products found.</p>";
+          return;
+        }
+
+        filtered.forEach(p => {
+          const card = document.createElement("div");
+          card.className = "product-card";
+          card.innerHTML = `
+            <img src="${encodeURI(p.image)}" alt="${p.name}" loading="lazy">
+            <div class="product-card-body">
+              <h3>${p.name}</h3>
+              <p class="price-tag">Contact for Price</p>
+              <p>${p.shortDesc}</p>
+              <div class="card-actions">
+                <a href="product.html?id=${p.id}" class="btn btn-primary btn-sm">View Details</a>
+                <button class="btn btn-whatsapp btn-sm" onclick="enquireProduct('${p.name}')">WhatsApp</button>
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      // Filter clicks
+      filtersContainer.addEventListener("click", e => {
+        if (e.target.tagName === "BUTTON") {
+          document.querySelectorAll("#category-filters button").forEach(b => b.classList.remove("active"));
+          e.target.classList.add("active");
+          currentCategory = e.target.dataset.category;
+          renderProducts();
+        }
+      });
+
+      // Search
+      searchInput.addEventListener("input", e => {
+        searchTerm = e.target.value.trim();
+        renderProducts();
+      });
+
+      renderProducts();
+    });
+  </script>
+</body>
+</html>
