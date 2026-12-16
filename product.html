@@ -1,67 +1,203 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Product Details | Tehreem Building Material</title>
-  <meta name="description" content="View product details and request pricing via WhatsApp.">
-  <link rel="icon" href="Logo.png" type="image/png">
+
+  <meta name="description" content="View building material product details and request pricing via WhatsApp.">
+
+  <link rel="icon" href="images/Logo.png" type="image/png">
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+
   <header id="site-header"></header>
 
   <section class="section">
     <div class="container">
+
       <div id="product-detail" class="product-detail">
-        <!-- Filled by JavaScript -->
+        <p>Loading product details...</p>
       </div>
+
     </div>
   </section>
 
   <footer id="site-footer"></footer>
 
-  <script src="products.js"></script>
+  <!-- Load product data first -->
+  <script src="product.js"></script>
+
   <script src="script.js"></script>
   <script src="header.js"></script>
   <script src="footer.js"></script>
+
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const id = getQueryParam("id");
-      const product = getProductById(id);
+
+    document.addEventListener("DOMContentLoaded", function () {
+
       const container = document.getElementById("product-detail");
 
-      if (!product) {
+      // Check product data
+      if (typeof products === "undefined" || !Array.isArray(products)) {
+
         container.innerHTML = `
-          <div style="grid-column:1/-1;text-align:center;">
-            <h2>Product not found</h2>
-            <p><a href="shop.html" class="btn btn-primary">Back to Shop</a></p>
+          <div style="text-align:center;">
+            <h2>Products could not be loaded</h2>
+            <p>Please check product.js.</p>
+            <a href="shop.html" class="btn btn-primary">
+              Back to Shop
+            </a>
           </div>
         `;
+
         return;
+
       }
 
-      document.title = `${product.name} | Tehreem Building Material`;
+      // Get product ID from URL
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
 
-      container.innerHTML = `
-        <div>
-          <img src="${encodeURI(product.image)}" alt="${product.name}">
-        </div>
-        <div class="product-info">
-          <h1>${product.name}</h1>
-          <p class="product-meta">Category: ${product.category}</p>
-          <p class="price">Contact for Price</p>
-          <p>${product.description}</p>
-          <div style="margin-top:28px; display:flex; flex-wrap:wrap; gap:12px;">
-            <button class="btn btn-whatsapp" onclick="enquireProduct('${product.name}')">
-              Enquire on WhatsApp
-            </button>
-            <a href="quote.html" class="btn btn-primary">Request a Quote</a>
-            <a href="shop.html" class="btn btn-outline" style="border-color:var(--dark-green);color:var(--dark-green);">Back to Shop</a>
+      // Find product
+      const product = products.find(p => String(p.id) === String(id));
+
+      // Product not found
+      if (!product) {
+
+        container.innerHTML = `
+          <div style="text-align:center;">
+            <h2>Product Not Found</h2>
+            <p>Sorry, this product could not be found.</p>
+            <a href="shop.html" class="btn btn-primary">
+              Back to Shop
+            </a>
           </div>
-        </div>
-      `;
+        `;
+
+        return;
+
+      }
+
+      // Update page title
+      document.title =
+        product.name + " | Tehreem Building Material";
+
+      // Product information
+      const name = product.name || "Unnamed Product";
+      const category = product.category || "Building Materials";
+      const description =
+        product.description ||
+        product.shortDesc ||
+        "Quality building material for your projects.";
+
+      const price = product.price || "Contact for Price";
+
+      const image = product.image || "";
+
+      // Create layout
+      container.innerHTML = "";
+
+      const imageContainer = document.createElement("div");
+
+      const img = document.createElement("img");
+
+      img.src = image.startsWith("images/")
+        ? image
+        : "images/" + image;
+
+      img.alt = name;
+
+      img.onerror = function () {
+        this.alt = "Product image unavailable";
+      };
+
+      imageContainer.appendChild(img);
+
+      const info = document.createElement("div");
+      info.className = "product-info";
+
+      const heading = document.createElement("h1");
+      heading.textContent = name;
+
+      const categoryText = document.createElement("p");
+      categoryText.className = "product-meta";
+      categoryText.textContent = "Category: " + category;
+
+      const priceText = document.createElement("p");
+      priceText.className = "price";
+      priceText.textContent = price;
+
+      const descriptionText = document.createElement("p");
+      descriptionText.textContent = description;
+
+      info.appendChild(heading);
+      info.appendChild(categoryText);
+      info.appendChild(priceText);
+      info.appendChild(descriptionText);
+
+      // Quantity
+      if (product.quantity !== undefined) {
+
+        const quantityText = document.createElement("p");
+
+        quantityText.className = "product-meta";
+
+        quantityText.textContent =
+          "Available Quantity: " + product.quantity;
+
+        info.appendChild(quantityText);
+
+      }
+
+      // Buttons
+      const buttons = document.createElement("div");
+
+      buttons.style.marginTop = "28px";
+      buttons.style.display = "flex";
+      buttons.style.flexWrap = "wrap";
+      buttons.style.gap = "12px";
+
+      // WhatsApp enquiry
+      const whatsapp = document.createElement("a");
+
+      const message = encodeURIComponent(
+        "Hello, I am interested in " + name +
+        ". Price: " + price +
+        ". Please provide more information."
+      );
+
+      whatsapp.href =
+        "https://wa.me/971525561330?text=" + message;
+
+      whatsapp.target = "_blank";
+      whatsapp.rel = "noopener noreferrer";
+
+      whatsapp.className = "btn btn-whatsapp";
+      whatsapp.textContent = "Enquire on WhatsApp";
+
+      // Back to shop
+      const back = document.createElement("a");
+
+      back.href = "shop.html";
+      back.className = "btn btn-primary";
+      back.textContent = "Back to Shop";
+
+      buttons.appendChild(whatsapp);
+      buttons.appendChild(back);
+
+      info.appendChild(buttons);
+
+      container.appendChild(imageContainer);
+      container.appendChild(info);
+
     });
+
   </script>
+
 </body>
 </html>
