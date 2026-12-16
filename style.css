@@ -178,15 +178,45 @@ ul {
 }
 
 /* ========== HERO ========== */
+
+/* HOME PAGE BANNER */
+
 .hero {
   position: relative;
   min-height: 520px;
+
   display: flex;
   align-items: center;
-  background: linear-gradient(rgba(11,43,29,0.75), rgba(18,61,42,0.8)), url("Banner%20(1).jpg") center/cover no-repeat;
-  color: var(--white);
+  justify-content: center;
+
+  background:
+    linear-gradient(
+      rgba(11, 43, 29, 0.45),
+      rgba(18, 61, 42, 0.55)
+    ),
+    url("images/Banner%20(1).jpg") center center / cover no-repeat;
+
+  color: white;
   text-align: center;
 }
+
+.hero-content {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 60px 20px;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.hero p {
+  font-size: 1.15rem;
+  margin-bottom: 32px;
+}
+
 
 .hero-content {
   max-width: 800px;
