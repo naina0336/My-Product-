@@ -1,1 +1,184 @@
 
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f5f3;
+  color: #20352b;
+}
+
+.topbar {
+  background: #123c2b;
+  color: white;
+  padding: 22px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.topbar h2 {
+  font-size: 23px;
+}
+
+.topbar span {
+  color: #d5e4dc;
+}
+
+.container {
+  width: 92%;
+  max-width: 850px;
+  margin: 40px auto;
+}
+
+.login-card,
+.dashboard {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+}
+
+.login-card {
+  max-width: 500px;
+  margin: 50px auto;
+}
+
+h1 {
+  margin-bottom: 12px;
+  color: #123c2b;
+}
+
+p {
+  line-height: 1.6;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5ce;
+  border-radius: 7px;
+  font-size: 15px;
+  font-family: inherit;
+  background: white;
+}
+
+input:focus,
+textarea:focus {
+  outline: 2px solid #638b73;
+  border-color: #638b73;
+}
+
+button {
+  border: none;
+  border-radius: 7px;
+  padding: 14px 20px;
+  background: #174b34;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #246746;
+}
+
+#connect-button {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.form-group {
+  margin-top: 23px;
+}
+
+.form-group small {
+  display: block;
+  margin-top: 8px;
+  color: #68776d;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.logout-button {
+  background: #6c7770;
+}
+
+.commit-button {
+  width: 100%;
+  margin-top: 28px;
+  padding: 16px;
+  background: #123c2b;
+}
+
+#image-preview {
+  max-width: 220px;
+  max-height: 200px;
+  object-fit: contain;
+  display: block;
+  margin-top: 15px;
+  border-radius: 8px;
+}
+
+.status {
+  margin-top: 15px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.status.success {
+  color: #168044;
+}
+
+.status.error {
+  color: #bd2929;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .container {
+    margin: 20px auto;
+  }
+
+  .login-card,
+  .dashboard {
+    padding: 20px;
+  }
+
+  .topbar {
+    padding: 18px 5%;
+  }
+}
+
