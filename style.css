@@ -124,8 +124,9 @@ ul {
 }
 
 .logo {
-  height: 48px;
-  width: auto;
+  height: 65px;
+  width: 65px;
+  object-fit: contain;
 }
 
 .logo-text {
