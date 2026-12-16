@@ -32,7 +32,6 @@ function getWebsiteLanguage() {
 
 // Change website language
 function setWebsiteLanguage(language) {
-
   if (language !== "en" && language !== "ar") return;
 
   localStorage.setItem("websiteLanguage", language);
@@ -45,31 +44,26 @@ function setWebsiteLanguage(language) {
 
 // Apply translations
 function applyWebsiteLanguage(language) {
-
   const translations = headerTranslations[language];
 
   if (!translations) return;
 
-  // Translate elements marked with data-i18n
-  document.querySelectorAll("[data-i18n]").forEach(element => {
-
+  // Translate header elements
+  document.querySelectorAll("#site-header [data-i18n]").forEach(element => {
     const key = element.dataset.i18n;
 
     if (translations[key]) {
       element.textContent = translations[key];
     }
-
   });
 
-  // Translate placeholders
-  document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
-
+  // Translate header placeholders
+  document.querySelectorAll("#site-header [data-i18n-placeholder]").forEach(element => {
     const key = element.dataset.i18nPlaceholder;
 
     if (translations[key]) {
       element.placeholder = translations[key];
     }
-
   });
 
   // Update language button
@@ -79,11 +73,19 @@ function applyWebsiteLanguage(language) {
     languageButton.textContent = translations.language;
   }
 
+  // Translate homepage
+  if (typeof window.applyHomepageLanguage === "function") {
+    window.applyHomepageLanguage(language);
+  }
+
+  // Translate shop page
+  if (typeof window.applyShopLanguage === "function") {
+    window.applyShopLanguage(language);
+  }
 }
 
 // Load header
 function loadHeader() {
-
   const header = document.getElementById("site-header");
 
   if (!header) return;
@@ -92,34 +94,22 @@ function loadHeader() {
     <div class="header-inner">
 
       <a href="index.html" class="logo-link">
-
         <img
           src="images/Logo.png.png"
           alt="Tehreem Building Material Logo"
           class="logo"
         >
-
-        <span class="logo-text">
-          Tehreem Building Material
-        </span>
-
+        <span class="logo-text">Tehreem Building Material</span>
       </a>
 
       <nav class="nav" id="main-nav">
 
         <a href="index.html" data-i18n="home">Home</a>
-
         <a href="about.html" data-i18n="about">About Us</a>
-
         <a href="shop.html" data-i18n="shop">Shop</a>
-
         <a href="contact.html" data-i18n="contact">Contact Us</a>
 
-        <a
-          href="quote.html"
-          class="btn btn-primary btn-sm"
-          data-i18n="quote"
-        >
+        <a href="quote.html" class="btn btn-primary btn-sm" data-i18n="quote">
           Request a Quote
         </a>
 
@@ -163,38 +153,28 @@ function loadHeader() {
 
   // Mobile menu
   hamburger.addEventListener("click", () => {
-
     nav.classList.toggle("open");
     hamburger.classList.toggle("active");
-
   });
 
   // Close menu after clicking a link
   nav.querySelectorAll("a").forEach(link => {
-
     link.addEventListener("click", () => {
-
       nav.classList.remove("open");
       hamburger.classList.remove("active");
-
     });
-
   });
 
   // Language switch
   languageButton.addEventListener("click", () => {
-
     const currentLanguage = getWebsiteLanguage();
-
     const newLanguage = currentLanguage === "en" ? "ar" : "en";
 
     setWebsiteLanguage(newLanguage);
-
   });
 
   // Apply saved language
   setWebsiteLanguage(getWebsiteLanguage());
-
 }
 
 // Make language functions available to other files
@@ -204,11 +184,7 @@ window.applyWebsiteLanguage = applyWebsiteLanguage;
 
 // Start header
 if (document.readyState === "loading") {
-
   document.addEventListener("DOMContentLoaded", loadHeader);
-
 } else {
-
   loadHeader();
-
 }
