@@ -9,7 +9,7 @@
 
   <meta name="description" content="Browse steel pipes, fencing panels, cement boards, plywood, scaffolding, whitewood, wood pallets and ceramic tiles.">
 
-  <link rel="icon" href="images/Logo.png" type="image/png">
+  <link rel="icon" type="image/png" href="images/Logo.png.png">
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -32,11 +32,14 @@
             type="text"
             id="search-input"
             placeholder="Search products..."
+            aria-label="Search products"
           >
         </div>
 
         <div class="category-filters" id="category-filters">
-          <button class="active" data-category="all">All</button>
+          <button type="button" class="active" data-category="all">
+            All
+          </button>
         </div>
 
       </div>
@@ -50,23 +53,27 @@
 
   <footer id="site-footer"></footer>
 
-  <!-- Load products FIRST -->
+  <!-- Load product data first -->
   <script src="product.js"></script>
-<script src="cart.js"></script>
+
+  <!-- Load cart system after product data -->
+  <script src="cart.js"></script>
+
   <script src="script.js"></script>
   <script src="header.js"></script>
   <script src="footer.js"></script>
 
   <script>
-
     document.addEventListener("DOMContentLoaded", function () {
 
       const grid = document.getElementById("shop-grid");
       const searchInput = document.getElementById("search-input");
       const filtersContainer = document.getElementById("category-filters");
 
-      // Check product data
-      if (typeof products === "undefined" || !Array.isArray(products)) {
+      if (
+        typeof products === "undefined" ||
+        !Array.isArray(products)
+      ) {
         grid.innerHTML = `
           <p style="grid-column:1/-1;text-align:center;">
             Products could not be loaded. Please check product.js.
@@ -75,23 +82,27 @@
         return;
       }
 
-      // Get URL category
       function getCategoryFromURL() {
-        return new URLSearchParams(window.location.search).get("category") || "all";
+        return new URLSearchParams(
+          window.location.search
+        ).get("category") || "all";
       }
 
       let currentCategory = getCategoryFromURL();
       let searchTerm = "";
 
-      // Build category buttons
+      // Create category buttons
       const categories = [
-        ...new Set(products.map(p => p.category).filter(Boolean))
+        ...new Set(
+          products.map(product => product.category).filter(Boolean)
+        )
       ];
 
       categories.forEach(category => {
 
         const button = document.createElement("button");
 
+        button.type = "button";
         button.textContent = category;
         button.dataset.category = category;
 
@@ -99,7 +110,7 @@
 
       });
 
-      // Activate category
+      // Update active category
       function updateActiveButton() {
 
         filtersContainer.querySelectorAll("button").forEach(button => {
@@ -113,10 +124,10 @@
 
       }
 
-      // Render products
+      // Display products
       function renderProducts() {
 
-        let filtered = products.filter(product => {
+        const filtered = products.filter(product => {
 
           const matchesCategory =
             currentCategory === "all" ||
@@ -127,7 +138,10 @@
             product.category,
             product.shortDesc,
             product.description
-          ].filter(Boolean).join(" ").toLowerCase();
+          ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
 
           const matchesSearch =
             searchableText.includes(searchTerm.toLowerCase());
@@ -153,13 +167,8 @@
         filtered.forEach(product => {
 
           const card = document.createElement("div");
-
           card.className = "product-card";
 
-          // Product image
-          const image = product.image || "";
-
-          // Product details
           const name = product.name || "Unnamed Product";
           const category = product.category || "";
           const description =
@@ -169,22 +178,23 @@
 
           const price = product.price || "Contact for Price";
 
-          const quantity = product.quantity;
-
-          // Build card safely
+          // Product image
           const img = document.createElement("img");
 
-          img.src = image.startsWith("images/")
-            ? image
-            : "images/" + image;
+          const imagePath = product.image || "";
+
+          img.src = imagePath.startsWith("images/")
+            ? imagePath
+            : "images/" + imagePath;
 
           img.alt = name;
           img.loading = "lazy";
 
           img.onerror = function () {
-            this.alt = "Product image unavailable";
+            this.style.display = "none";
           };
 
+          // Product information
           const body = document.createElement("div");
           body.className = "product-card-body";
 
@@ -202,12 +212,14 @@
           const descriptionText = document.createElement("p");
           descriptionText.textContent = description;
 
+          // Buttons
           const actions = document.createElement("div");
           actions.className = "card-actions";
 
           const detailsLink = document.createElement("a");
+
           detailsLink.href =
-            "product.html?id=" + encodeURIComponent(product.id);
+            "product.html?id=" + encodeURIComponent(product.id || "");
 
           detailsLink.className = "btn btn-primary btn-sm";
           detailsLink.textContent = "View Details";
@@ -231,15 +243,18 @@
           actions.appendChild(detailsLink);
           actions.appendChild(whatsappButton);
 
+          // Add product details
           body.appendChild(title);
           body.appendChild(categoryText);
           body.appendChild(priceText);
           body.appendChild(descriptionText);
 
-          if (quantity !== undefined) {
+          if (product.quantity !== undefined) {
+
             const stock = document.createElement("p");
-            stock.textContent = "Quantity: " + quantity;
+            stock.textContent = "Quantity: " + product.quantity;
             body.appendChild(stock);
+
           }
 
           body.appendChild(actions);
@@ -253,7 +268,7 @@
 
       }
 
-      // Category filter
+      // Category filter clicks
       filtersContainer.addEventListener("click", function (event) {
 
         const button = event.target.closest("button");
@@ -267,7 +282,7 @@
 
       });
 
-      // Search products
+      // Search
       searchInput.addEventListener("input", function () {
 
         searchTerm = this.value.trim();
@@ -285,7 +300,6 @@
       renderProducts();
 
     });
-
   </script>
 
 </body>
