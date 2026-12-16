@@ -729,3 +729,45 @@ ul {
     justify-content: center;
   }
 }
+
+/* Language Switch Button */
+
+.language-switch {
+  background: #ffffff;
+  color: #123d2b;
+  border: 1px solid #c0c0c0;
+  padding: 9px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.language-switch:hover {
+  background: #123d2b;
+  color: #ffffff;
+}
+
+/* Arabic layout */
+
+html[dir="rtl"] body {
+  direction: rtl;
+  text-align: right;
+}
+
+html[dir="rtl"] .header-inner {
+  direction: rtl;
+}
+
+html[dir="rtl"] .nav {
+  direction: rtl;
+}
+
+html[dir="rtl"] .footer-inner {
+  direction: rtl;
+}
+
+html[dir="rtl"] .footer-col {
+  text-align: right;
+}
