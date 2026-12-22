@@ -53,12 +53,19 @@
 
   <footer id="site-footer"></footer>
 
-  <!-- Load product data first -->
+  <!-- Load Supabase library first -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Connect to Supabase -->
+  <script src="supabase.js"></script>
+
+  <!-- Load product data -->
   <script src="product.js"></script>
 
-  <!-- Load cart system after product data -->
+  <!-- Load cart system -->
   <script src="cart.js"></script>
 
+  <!-- Load website scripts -->
   <script src="script.js"></script>
   <script src="header.js"></script>
   <script src="footer.js"></script>
@@ -171,6 +178,7 @@
 
           const name = product.name || "Unnamed Product";
           const category = product.category || "";
+
           const description =
             product.shortDesc ||
             product.description ||
