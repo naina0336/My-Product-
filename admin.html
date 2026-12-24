@@ -1,137 +1,255 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard | My Product</title>
+
+  <title>Admin Dashboard | Tehreem Building Material</title>
+
   <link rel="stylesheet" href="admin.css">
 </head>
+
 <body>
 
   <header class="topbar">
-    <h2>My Product Admin</h2>
-    <span>Product Management</span>
+    <h2>Tehreem Building Material</h2>
+    <span>Admin Dashboard</span>
   </header>
 
   <main class="container">
 
+    <!-- ADMIN LOGIN -->
     <section class="login-card" id="login-section">
+
       <h1>Admin Login</h1>
-      <p>Enter your GitHub Personal Access Token.</p>
+      <p>Login using your admin email and password.</p>
 
-      <label for="github-token">GitHub Token</label>
-      <input
-        type="password"
-        id="github-token"
-        placeholder="Enter your token"
-        autocomplete="off"
-      >
+      <form id="login-form">
 
-      <button id="connect-button">Connect to GitHub</button>
+        <div class="form-group">
+          <label for="admin-email">Email Address</label>
+          <input
+            type="email"
+            id="admin-email"
+            placeholder="Enter admin email"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="admin-password">Password</label>
+          <input
+            type="password"
+            id="admin-password"
+            placeholder="Enter password"
+            required
+          >
+        </div>
+
+        <button type="submit" id="login-button">
+          Login
+        </button>
+
+      </form>
+
       <p id="login-status" class="status"></p>
+
     </section>
 
+
+    <!-- ADMIN DASHBOARD -->
     <section class="dashboard" id="dashboard" hidden>
 
       <div class="dashboard-heading">
+
         <div>
-          <h1>Add New Product</h1>
-          <p>Add your product and commit it to GitHub.</p>
+          <h1>Product Management</h1>
+          <p>Add, edit and manage your products.</p>
         </div>
-        <button type="button" class="logout-button" id="logout-button">
-          Disconnect
+
+        <button
+          type="button"
+          class="logout-button"
+          id="logout-button"
+        >
+          Logout
         </button>
+
       </div>
 
-      <form id="product-form">
 
-        <div class="form-group">
-          <label for="product-name">Product Name</label>
-          <input
-            type="text"
-            id="product-name"
-            placeholder="Example: Steel Pipes"
-            required
+      <!-- ADD / EDIT PRODUCT -->
+      <section class="product-form-section">
+
+        <h2 id="form-heading">Add New Product</h2>
+
+        <form id="product-form">
+
+          <input type="hidden" id="product-id">
+
+          <div class="form-group">
+            <label for="product-name">Product Name</label>
+
+            <input
+              type="text"
+              id="product-name"
+              placeholder="Example: Steel Pipes"
+              required
+            >
+          </div>
+
+
+          <div class="form-group">
+            <label for="product-category">Category</label>
+
+            <input
+              type="text"
+              id="product-category"
+              placeholder="Example: Steel"
+              list="category-list"
+              required
+            >
+
+            <datalist id="category-list">
+              <option value="Steel">
+              <option value="Fencing">
+              <option value="Cement Boards">
+              <option value="Wood">
+              <option value="Scaffolding">
+              <option value="Tiles">
+            </datalist>
+          </div>
+
+
+          <div class="form-group">
+            <label for="product-quantity">Available Quantity</label>
+
+            <input
+              type="number"
+              id="product-quantity"
+              min="0"
+              step="1"
+              placeholder="Enter available quantity"
+              required
+            >
+          </div>
+
+
+          <div class="form-group">
+            <label for="product-price">Price (AED)</label>
+
+            <input
+              type="number"
+              id="product-price"
+              min="0"
+              step="0.01"
+              placeholder="Leave blank if price is on request"
+            >
+          </div>
+
+
+          <div class="form-group">
+            <label for="product-description">Description</label>
+
+            <textarea
+              id="product-description"
+              rows="5"
+              placeholder="Write product description..."
+              required
+            ></textarea>
+          </div>
+
+
+          <div class="form-group">
+            <label for="product-image">Product Picture</label>
+
+            <input
+              type="file"
+              id="product-image"
+              accept="image/png,image/jpeg,image/webp"
+            >
+
+            <small>Choose JPG, PNG or WEBP. Required when adding a new product.</small>
+
+            <img
+              id="image-preview"
+              alt="Product image preview"
+              hidden
+            >
+          </div>
+
+
+          <div class="form-group">
+            <label>
+              <input
+                type="checkbox"
+                id="product-active"
+                checked
+              >
+              Show this product on the website
+            </label>
+          </div>
+
+
+          <button
+            type="submit"
+            id="save-button"
+            class="commit-button"
           >
-        </div>
+            Save Product
+          </button>
 
-        <div class="form-group">
-          <label for="product-category">Category</label>
-          <input
-            type="text"
-            id="product-category"
-            placeholder="Write your category"
-            list="category-list"
-            required
+          <button
+            type="button"
+            id="cancel-edit-button"
+            hidden
           >
-          <datalist id="category-list">
-            <option value="Steel Pipes">
-            <option value="Fencing Panels">
-            <option value="Cement Boards">
-            <option value="Plywood">
-            <option value="Scaffolding">
-            <option value="Whitewood">
-            <option value="Wood Pallets">
-            <option value="Ceramic Tiles">
-          </datalist>
-        </div>
+            Cancel Edit
+          </button>
 
-        <div class="form-group">
-          <label for="product-quantity">Quantity</label>
-          <input
-            type="number"
-            id="product-quantity"
-            min="0"
-            placeholder="Enter available quantity"
-            required
-          >
-        </div>
+          <p id="save-status" class="status"></p>
 
-        <div class="form-group">
-          <label for="product-price">Price</label>
-          <input
-            type="text"
-            id="product-price"
-            placeholder="Example: AED 25"
-            required
-          >
-        </div>
+        </form>
 
-        <div class="form-group">
-          <label for="product-description">Description</label>
-          <textarea
-            id="product-description"
-            rows="5"
-            placeholder="Write product description..."
-            required
-          ></textarea>
-        </div>
+      </section>
 
-        <div class="form-group">
-          <label for="product-image">Product Picture</label>
-          <input
-            type="file"
-            id="product-image"
-            accept="image/png,image/jpeg,image/webp"
-            required
-          >
-          <small>Choose JPG, PNG or WEBP.</small>
-          <img id="image-preview" alt="Image preview" hidden>
-        </div>
 
-        <button type="submit" id="commit-button" class="commit-button">
-          Commit Changes to GitHub
+      <!-- EXISTING PRODUCTS -->
+      <section class="products-section">
+
+        <h2>Existing Products</h2>
+
+        <p>Manage the products already saved in Supabase.</p>
+
+        <button type="button" id="refresh-products-button">
+          Refresh Products
         </button>
 
-        <p id="save-status" class="status"></p>
+        <p id="products-status" class="status"></p>
 
-      </form>
+        <div id="products-list" class="products-list">
+
+          <!-- Products will appear here through admin.js -->
+
+        </div>
+
+      </section>
+
     </section>
 
   </main>
 
+
+  <!-- SUPABASE LIBRARY -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- YOUR SUPABASE CONNECTION -->
+  <script src="supabase.js"></script>
+
+  <!-- ADMIN DASHBOARD SCRIPT -->
   <script src="admin.js"></script>
+
 </body>
 </html>
-
+```
