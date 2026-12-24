@@ -4,7 +4,7 @@
 // Supabase Product Management
 // ==========================================
 
-const supabaseClient = window.supabaseClient;
+const adminSupabase = window.supabaseClient;
 
 if (!supabaseClient) {
   alert("Supabase connection not found. Check supabase.js.");
