@@ -7,7 +7,7 @@
 
   <title>Shop | Tehreem Building Material</title>
 
-  <meta name="description" content="Browse steel pipes, fencing panels, cement boards, plywood, scaffolding, whitewood, wood pallets and ceramic tiles.">
+  <meta name="description" content="Browse quality building materials in Sharjah, UAE.">
 
   <link rel="icon" type="image/png" href="images/Logo.png.png">
   <link rel="stylesheet" href="style.css">
@@ -53,50 +53,63 @@
 
   <footer id="site-footer"></footer>
 
-  <!-- Load Supabase library first -->
+  <!-- Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- Connect to Supabase -->
   <script src="supabase.js"></script>
 
-  <!-- Load product data -->
-  <script src="product.js"></script>
-
-  <!-- Load cart system -->
+  <!-- Website scripts -->
   <script src="cart.js"></script>
-
-  <!-- Load website scripts -->
   <script src="script.js"></script>
   <script src="header.js"></script>
   <script src="footer.js"></script>
 
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", async function () {
 
       const grid = document.getElementById("shop-grid");
       const searchInput = document.getElementById("search-input");
-      const filtersContainer = document.getElementById("category-filters");
+      const filtersContainer =
+        document.getElementById("category-filters");
 
-      if (
-        typeof products === "undefined" ||
-        !Array.isArray(products)
-      ) {
-        grid.innerHTML = `
-          <p style="grid-column:1/-1;text-align:center;">
-            Products could not be loaded. Please check product.js.
-          </p>
-        `;
+      let products = [];
+      let currentCategory =
+        new URLSearchParams(window.location.search)
+          .get("category") || "all";
+
+      let searchTerm = "";
+
+      // Check Supabase connection
+      if (!window.supabaseClient) {
+        grid.innerHTML = "<p>Database connection failed. Please try again.</p>";
         return;
       }
 
-      function getCategoryFromURL() {
-        return new URLSearchParams(
-          window.location.search
-        ).get("category") || "all";
-      }
+      // Fetch products from Supabase
+      try {
 
-      let currentCategory = getCategoryFromURL();
-      let searchTerm = "";
+        const { data, error } = await window.supabaseClient
+          .from("products")
+          .select("*")
+          .eq("is_active", true)
+          .order("name", { ascending: true });
+
+        if (error) throw error;
+
+        products = data || [];
+
+      } catch (error) {
+
+        console.error("Product loading error:", error);
+
+        grid.innerHTML = `
+          <p style="grid-column:1/-1;text-align:center;">
+            Products could not be loaded. Please try again later.
+          </p>
+        `;
+
+        return;
+
+      }
 
       // Create category buttons
       const categories = [
@@ -117,7 +130,7 @@
 
       });
 
-      // Update active category
+      // Update active category button
       function updateActiveButton() {
 
         filtersContainer.querySelectorAll("button").forEach(button => {
@@ -131,7 +144,7 @@
 
       }
 
-      // Display products
+      // Render products
       function renderProducts() {
 
         const filtered = products.filter(product => {
@@ -143,12 +156,11 @@
           const searchableText = [
             product.name,
             product.category,
-            product.shortDesc,
             product.description
           ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
 
           const matchesSearch =
             searchableText.includes(searchTerm.toLowerCase());
@@ -177,28 +189,25 @@
           card.className = "product-card";
 
           const name = product.name || "Unnamed Product";
-          const category = product.category || "";
+          const category = product.category || "Building Materials";
 
           const description =
-            product.shortDesc ||
-            product.description ||
-            "Quality building material.";
+            product.description || "Quality building material.";
 
-          const price = product.price || "Contact for Price";
+          const price =
+            product.price !== null && product.price !== ""
+              ? "AED " + product.price
+              : "Contact for Price";
 
           // Product image
           const img = document.createElement("img");
 
-          const imagePath = product.image || "";
-
-          img.src = imagePath.startsWith("images/")
-            ? imagePath
-            : "images/" + imagePath;
-
+          img.src = product.image_url || "";
           img.alt = name;
           img.loading = "lazy";
 
           img.onerror = function () {
+            this.alt = "Product image unavailable";
             this.style.display = "none";
           };
 
@@ -224,14 +233,16 @@
           const actions = document.createElement("div");
           actions.className = "card-actions";
 
+          // Numeric Supabase ID
           const detailsLink = document.createElement("a");
 
           detailsLink.href =
-            "product.html?id=" + encodeURIComponent(product.id || "");
+            "product.html?id=" + encodeURIComponent(product.id);
 
           detailsLink.className = "btn btn-primary btn-sm";
           detailsLink.textContent = "View Details";
 
+          // WhatsApp
           const whatsappButton = document.createElement("a");
 
           const message = encodeURIComponent(
@@ -251,16 +262,18 @@
           actions.appendChild(detailsLink);
           actions.appendChild(whatsappButton);
 
-          // Add product details
+          // Add information
           body.appendChild(title);
           body.appendChild(categoryText);
           body.appendChild(priceText);
           body.appendChild(descriptionText);
 
-          if (product.quantity !== undefined) {
+          if (product.quantity !== null &&
+              product.quantity !== undefined) {
 
             const stock = document.createElement("p");
             stock.textContent = "Quantity: " + product.quantity;
+
             body.appendChild(stock);
 
           }
@@ -290,7 +303,7 @@
 
       });
 
-      // Search
+      // Search products
       searchInput.addEventListener("input", function () {
 
         searchTerm = this.value.trim();
