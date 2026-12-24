@@ -1,4 +1,4 @@
-```javascript
+
 // ==========================================
 // TEHREEM BUILDING MATERIAL - ADMIN DASHBOARD
 // Supabase Product Management
@@ -565,4 +565,4 @@ async function checkExistingSession() {
 }
 
 checkExistingSession();
-```
+
