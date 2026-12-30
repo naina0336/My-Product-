@@ -1,565 +1,595 @@
 
-// TEHREEM BUILDING MATERIAL - SHOPPING CART
+<!DOCTYPE html>
+<html lang="en">
 
-(function () {
+<head>
 
-  const STORAGE_KEY = "tehreemBuildingMaterialCart";
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  let cart = [];
+  <title>Shop | Tehreem Building Material</title>
 
-  try {
-    cart = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  <meta
+    name="description"
+    content="Browse quality building materials in Sharjah, UAE."
+  >
 
-    if (!Array.isArray(cart)) {
-      cart = [];
-    }
+  <link rel="icon" type="image/png" href="images/Logo.png.png">
 
-  } catch (error) {
-    cart = [];
-  }
+  <link rel="stylesheet" href="style.css">
 
-  // GET PRODUCTS FROM SUPABASE SHOP PAGE
-  function getProducts() {
+</head>
 
-    if (Array.isArray(window.shopProducts)) {
-      return window.shopProducts;
-    }
+<body>
 
-    if (
-      typeof products !== "undefined" &&
-      Array.isArray(products)
-    ) {
-      return products;
-    }
+  <header id="site-header"></header>
 
-    return [];
-  }
+  <section class="page-hero">
 
-  // SAVE CART
-  function saveCart() {
+    <h1>Our Products</h1>
 
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(cart)
-    );
+    <p>Quality building materials for your projects</p>
 
-    updateCartCount();
-    renderCart();
+  </section>
 
-  }
+  <section class="section">
 
-  // ADD PRODUCT
-  function addToCart(productId) {
+    <div class="container">
 
-    const product = getProducts().find(
-      p => String(p.id) === String(productId)
-    );
+      <div class="shop-controls">
 
-    if (!product) {
+        <div class="search-box">
 
-      console.error("Product not found:", productId);
-      console.log("Available products:", getProducts());
-
-      alert(
-        "Product could not be found. Please refresh the page and try again."
-      );
-
-      return;
-    }
-
-    const existing = cart.find(
-      item => String(item.id) === String(productId)
-    );
-
-    if (existing) {
-
-      existing.quantity += 1;
-
-    } else {
-
-      cart.push({
-        id: product.id,
-        name: product.name,
-        price: product.price || "",
-        quantity: 1
-      });
-
-    }
-
-    saveCart();
-    openCart();
-
-  }
-
-  // UPDATE QUANTITY
-  function updateQuantity(productId, change) {
-
-    const item = cart.find(
-      p => String(p.id) === String(productId)
-    );
-
-    if (!item) return;
-
-    item.quantity += change;
-
-    if (item.quantity <= 0) {
-
-      cart = cart.filter(
-        p => String(p.id) !== String(productId)
-      );
-
-    }
-
-    saveCart();
-
-  }
-
-  // REMOVE ITEM
-  function removeItem(productId) {
-
-    cart = cart.filter(
-      p => String(p.id) !== String(productId)
-    );
-
-    saveCart();
-
-  }
-
-  // UPDATE CART COUNT
-  function updateCartCount() {
-
-    const count = cart.reduce(
-      (sum, item) => sum + item.quantity,
-      0
-    );
-
-    const counter = document.getElementById("cart-count");
-
-    if (counter) {
-      counter.textContent = count;
-    }
-
-  }
-
-  // OPEN CART
-  function openCart() {
-
-    const panel = document.getElementById("cart-panel");
-    const overlay = document.getElementById("cart-overlay");
-
-    if (panel) {
-      panel.classList.add("cart-open");
-    }
-
-    if (overlay) {
-      overlay.classList.add("cart-overlay-open");
-    }
-
-  }
-
-  // CLOSE CART
-  function closeCart() {
-
-    const panel = document.getElementById("cart-panel");
-    const overlay = document.getElementById("cart-overlay");
-
-    if (panel) {
-      panel.classList.remove("cart-open");
-    }
-
-    if (overlay) {
-      overlay.classList.remove("cart-overlay-open");
-    }
-
-  }
-
-  // DISPLAY CART
-  function renderCart() {
-
-    const content = document.getElementById("cart-items");
-    const totalCount = document.getElementById("cart-total-count");
-
-    if (!content) return;
-
-    const count = cart.reduce(
-      (sum, item) => sum + item.quantity,
-      0
-    );
-
-    if (totalCount) {
-      totalCount.textContent = count;
-    }
-
-    if (cart.length === 0) {
-
-      content.innerHTML =
-        "<p class='cart-empty'>Your cart is empty.</p>";
-
-      return;
-
-    }
-
-    content.innerHTML = "";
-
-    cart.forEach(item => {
-
-      const row = document.createElement("div");
-      row.className = "cart-item";
-
-      const details = document.createElement("div");
-      details.className = "cart-item-details";
-
-      const name = document.createElement("strong");
-      name.textContent = item.name;
-
-      const price = document.createElement("p");
-      price.textContent = item.price || "Price on request";
-
-      details.appendChild(name);
-      details.appendChild(price);
-
-      const controls = document.createElement("div");
-      controls.className = "cart-controls";
-
-      const minus = document.createElement("button");
-
-      minus.type = "button";
-      minus.textContent = "−";
-      minus.setAttribute("aria-label", "Decrease quantity");
-
-      minus.addEventListener("click", () => {
-        updateQuantity(item.id, -1);
-      });
-
-      const quantity = document.createElement("span");
-      quantity.textContent = item.quantity;
-
-      const plus = document.createElement("button");
-
-      plus.type = "button";
-      plus.textContent = "+";
-      plus.setAttribute("aria-label", "Increase quantity");
-
-      plus.addEventListener("click", () => {
-        updateQuantity(item.id, 1);
-      });
-
-      const remove = document.createElement("button");
-
-      remove.type = "button";
-      remove.textContent = "Remove";
-      remove.className = "cart-remove";
-
-      remove.addEventListener("click", () => {
-        removeItem(item.id);
-      });
-
-      controls.append(
-        minus,
-        quantity,
-        plus,
-        remove
-      );
-
-      row.append(details, controls);
-
-      content.appendChild(row);
-
-    });
-
-  }
-
-  // GO TO CHECKOUT PAGE
-  function checkoutWhatsApp() {
-
-    if (cart.length === 0) {
-
-      alert("Your cart is empty.");
-      return;
-
-    }
-
-    window.location.href = "checkout.html";
-
-  }
-
-  // ADD BUTTONS TO PRODUCT CARDS
-  function addButtonsToProducts() {
-
-    document.querySelectorAll(".product-card").forEach(card => {
-
-      if (card.querySelector(".add-to-cart")) return;
-
-      const link = card.querySelector(
-        'a[href*="product.html?id="]'
-      );
-
-      if (!link) return;
-
-      const url = new URL(
-        link.href,
-        window.location.href
-      );
-
-      const productId = url.searchParams.get("id");
-
-      if (!productId) return;
-
-      const button = document.createElement("button");
-
-      button.type = "button";
-      button.className =
-        "btn btn-primary btn-sm add-to-cart";
-
-      button.textContent = "Add to Cart";
-
-      button.addEventListener("click", () => {
-        addToCart(productId);
-      });
-
-      const actions =
-        card.querySelector(".card-actions") || card;
-
-      actions.appendChild(button);
-
-    });
-
-  }
-
-  // CREATE CART INTERFACE
-  function createCartInterface() {
-
-    if (document.getElementById("cart-panel")) return;
-
-    const style = document.createElement("style");
-
-    style.textContent = `
-
-      #cart-floating-button {
-        position: fixed;
-        right: 22px;
-        bottom: 22px;
-        z-index: 9998;
-        background: #123D2A;
-        color: white;
-        border: 2px solid #C0C0C0;
-        border-radius: 30px;
-        padding: 14px 20px;
-        cursor: pointer;
-        font-weight: bold;
-        box-shadow: 0 4px 15px #0003;
-      }
-
-      #cart-count {
-        background: #C0C0C0;
-        color: #123D2A;
-        border-radius: 50%;
-        padding: 3px 8px;
-        margin-left: 5px;
-      }
-
-      #cart-overlay {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: #0008;
-        z-index: 9998;
-      }
-
-      #cart-overlay.cart-overlay-open {
-        display: block;
-      }
-
-      #cart-panel {
-        position: fixed;
-        top: 0;
-        right: -420px;
-        width: min(400px, 92vw);
-        height: 100%;
-        background: white;
-        color: #222;
-        z-index: 9999;
-        padding: 22px;
-        box-sizing: border-box;
-        transition: right .3s ease;
-        display: flex;
-        flex-direction: column;
-        box-shadow: -5px 0 20px #0002;
-      }
-
-      #cart-panel.cart-open {
-        right: 0;
-      }
-
-      .cart-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-bottom: 1px solid #ddd;
-        padding-bottom: 15px;
-      }
-
-      .cart-heading h2 {
-        color: #123D2A;
-        margin: 0;
-      }
-
-      #cart-close {
-        border: 0;
-        background: none;
-        font-size: 28px;
-        cursor: pointer;
-      }
-
-      #cart-items {
-        flex: 1;
-        overflow-y: auto;
-        padding: 15px 0;
-      }
-
-      .cart-item {
-        border-bottom: 1px solid #ddd;
-        padding: 14px 0;
-      }
-
-      .cart-item-details p {
-        margin: 5px 0;
-        color: #666;
-      }
-
-      .cart-controls {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-top: 10px;
-      }
-
-      .cart-controls button {
-        padding: 5px 11px;
-        cursor: pointer;
-        border: 1px solid #ccc;
-        background: #f5f5f5;
-        border-radius: 5px;
-      }
-
-      .cart-controls .cart-remove {
-        color: #a22;
-        margin-left: auto;
-      }
-
-      .cart-empty {
-        text-align: center;
-        color: #777;
-        margin-top: 35px;
-      }
-
-      .cart-checkout {
-        width: 100%;
-        padding: 14px;
-        background: #123D2A;
-        color: white;
-        border: 0;
-        border-radius: 6px;
-        font-weight: bold;
-        cursor: pointer;
-      }
-
-      .cart-checkout:hover,
-      #cart-floating-button:hover {
-        background: #1c573b;
-      }
-
-    `;
-
-    document.head.appendChild(style);
-
-    document.body.insertAdjacentHTML("beforeend", `
-
-      <button id="cart-floating-button" type="button">
-        Cart <span id="cart-count">0</span>
-      </button>
-
-      <div id="cart-overlay"></div>
-
-      <aside id="cart-panel" aria-label="Shopping cart">
-
-        <div class="cart-heading">
-
-          <h2>Your Cart</h2>
-
-          <button
-            id="cart-close"
-            type="button"
-            aria-label="Close cart"
-          >×</button>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search products..."
+            aria-label="Search products"
+          >
 
         </div>
 
-        <p>
-          Items:
-          <strong id="cart-total-count">0</strong>
-        </p>
-
-        <div id="cart-items"></div>
-
-        <button
-          id="cart-checkout"
-          class="cart-checkout"
-          type="button"
+        <div
+          class="category-filters"
+          id="category-filters"
         >
-          Continue to Checkout
-        </button>
 
-      </aside>
+          <button
+            type="button"
+            class="active"
+            data-category="all"
+          >
+            All
+          </button>
 
-    `);
+        </div>
 
-    document.getElementById("cart-floating-button")
-      .addEventListener("click", openCart);
+      </div>
 
-    document.getElementById("cart-close")
-      .addEventListener("click", closeCart);
+      <div
+        class="products-grid"
+        id="shop-grid"
+      >
 
-    document.getElementById("cart-overlay")
-      .addEventListener("click", closeCart);
+        <p>Loading products...</p>
 
-    document.getElementById("cart-checkout")
-      .addEventListener("click", checkoutWhatsApp);
+      </div>
 
-    updateCartCount();
-    renderCart();
+    </div>
 
-  }
+  </section>
 
-  // START CART
-  function startCart() {
+  <footer id="site-footer"></footer>
 
-    createCartInterface();
 
-    addButtonsToProducts();
+  <!-- SUPABASE -->
 
-    const observer = new MutationObserver(() => {
-      addButtonsToProducts();
-    });
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
+  <script src="supabase.js"></script>
 
-  }
 
-  if (document.readyState === "loading") {
+  <!-- WEBSITE SCRIPTS -->
+
+  <script src="cart.js"></script>
+
+  <script src="script.js"></script>
+
+  <script src="header.js"></script>
+
+  <script src="footer.js"></script>
+
+
+  <!-- SHOP PRODUCTS -->
+
+  <script>
 
     document.addEventListener(
       "DOMContentLoaded",
-      startCart
+      async function () {
+
+        const grid =
+          document.getElementById("shop-grid");
+
+        const searchInput =
+          document.getElementById("search-input");
+
+        const filtersContainer =
+          document.getElementById("category-filters");
+
+        let products = [];
+
+        let currentCategory =
+          new URLSearchParams(window.location.search)
+            .get("category") || "all";
+
+        let searchTerm = "";
+
+
+        // CHECK SUPABASE
+
+        if (!window.supabaseClient) {
+
+          grid.innerHTML =
+            "<p>Database connection failed. Please try again.</p>";
+
+          console.error("Supabase client not found.");
+
+          return;
+
+        }
+
+
+        // FETCH PRODUCTS
+
+        try {
+
+          const { data, error } =
+            await window.supabaseClient
+
+              .from("products")
+
+              .select("*")
+
+              .eq("is_active", true)
+
+              .order("name", {
+                ascending: true
+              });
+
+
+          if (error) {
+            throw error;
+          }
+
+
+          products = data || [];
+
+
+          // SHARE PRODUCTS WITH CART
+
+          window.shopProducts = products;
+
+
+          console.log(
+            "Products loaded from Supabase:",
+            products
+          );
+
+
+        } catch (error) {
+
+          console.error(
+            "Product loading error:",
+            error
+          );
+
+          grid.innerHTML = `
+            <p style="grid-column:1/-1;text-align:center;">
+              Products could not be loaded. Please try again later.
+            </p>
+          `;
+
+          return;
+
+        }
+
+
+        // CREATE CATEGORY BUTTONS
+
+        const categories = [
+          ...new Set(
+            products
+              .map(product => product.category)
+              .filter(Boolean)
+          )
+        ];
+
+
+        categories.forEach(category => {
+
+          const button =
+            document.createElement("button");
+
+          button.type = "button";
+
+          button.textContent = category;
+
+          button.dataset.category = category;
+
+          filtersContainer.appendChild(button);
+
+        });
+
+
+        // UPDATE ACTIVE CATEGORY
+
+        function updateActiveButton() {
+
+          filtersContainer
+            .querySelectorAll("button")
+            .forEach(button => {
+
+              button.classList.toggle(
+                "active",
+                button.dataset.category === currentCategory
+              );
+
+            });
+
+        }
+
+
+        // DISPLAY PRODUCTS
+
+        function renderProducts() {
+
+          const filtered = products.filter(product => {
+
+            const matchesCategory =
+              currentCategory === "all" ||
+              product.category === currentCategory;
+
+
+            const searchableText = [
+
+              product.name,
+
+              product.category,
+
+              product.description
+
+            ]
+
+              .filter(Boolean)
+
+              .join(" ")
+
+              .toLowerCase();
+
+
+            const matchesSearch =
+              searchableText.includes(
+                searchTerm.toLowerCase()
+              );
+
+
+            return matchesCategory && matchesSearch;
+
+          });
+
+
+          grid.innerHTML = "";
+
+
+          if (filtered.length === 0) {
+
+            grid.innerHTML = `
+              <p style="grid-column:1/-1;text-align:center;">
+                No products found.
+              </p>
+            `;
+
+            return;
+
+          }
+
+
+          filtered.forEach(product => {
+
+            const card =
+              document.createElement("div");
+
+            card.className = "product-card";
+
+
+            const name =
+              product.name || "Unnamed Product";
+
+
+            const category =
+              product.category || "Building Materials";
+
+
+            const description =
+              product.description ||
+              "Quality building material.";
+
+
+            const price =
+              product.price !== null &&
+              product.price !== undefined &&
+              product.price !== ""
+
+                ? "AED " + product.price
+
+                : "Contact for Price";
+
+
+            // PRODUCT IMAGE
+
+            const img =
+              document.createElement("img");
+
+            img.src = product.image_url || "";
+
+            img.alt = name;
+
+            img.loading = "lazy";
+
+
+            img.onerror = function () {
+
+              this.alt = "Product image unavailable";
+
+              this.style.display = "none";
+
+            };
+
+
+            // PRODUCT INFORMATION
+
+            const body =
+              document.createElement("div");
+
+            body.className = "product-card-body";
+
+
+            const title =
+              document.createElement("h3");
+
+            title.textContent = name;
+
+
+            const categoryText =
+              document.createElement("p");
+
+            categoryText.className = "product-category";
+
+            categoryText.textContent = category;
+
+
+            const priceText =
+              document.createElement("p");
+
+            priceText.className = "price-tag";
+
+            priceText.textContent = price;
+
+
+            const descriptionText =
+              document.createElement("p");
+
+            descriptionText.textContent = description;
+
+
+            // PRODUCT BUTTONS
+
+            const actions =
+              document.createElement("div");
+
+            actions.className = "card-actions";
+
+
+            // VIEW DETAILS
+
+            const detailsLink =
+              document.createElement("a");
+
+            detailsLink.href =
+              "product.html?id=" +
+              encodeURIComponent(product.id);
+
+            detailsLink.className =
+              "btn btn-primary btn-sm";
+
+            detailsLink.textContent = "View Details";
+
+
+            // WHATSAPP
+
+            const whatsappButton =
+              document.createElement("a");
+
+            const message = encodeURIComponent(
+
+              "Hello, I am interested in " +
+              name +
+
+              ". Price: " +
+              price +
+
+              ". Please provide more information."
+
+            );
+
+
+            whatsappButton.href =
+              "https://wa.me/971525561330?text=" +
+              message;
+
+            whatsappButton.target = "_blank";
+
+            whatsappButton.rel =
+              "noopener noreferrer";
+
+            whatsappButton.className =
+              "btn btn-whatsapp btn-sm";
+
+            whatsappButton.textContent = "WhatsApp";
+
+
+            // ADD TO CART
+
+            const addButton =
+              document.createElement("button");
+
+            addButton.type = "button";
+
+            addButton.className =
+              "btn btn-primary btn-sm add-to-cart";
+
+            addButton.textContent = "Add to Cart";
+
+
+            // PASS ACTUAL SUPABASE PRODUCT
+
+            addButton.addEventListener(
+              "click",
+              function () {
+
+                if (
+                  typeof window.addProductToCart !== "function"
+                ) {
+
+                  console.error(
+                    "Cart function is not available."
+                  );
+
+                  alert(
+                    "Cart is not ready. Please refresh the page."
+                  );
+
+                  return;
+
+                }
+
+                window.addProductToCart(product);
+
+              }
+            );
+
+
+            // ADD BUTTONS
+
+            actions.appendChild(detailsLink);
+
+            actions.appendChild(whatsappButton);
+
+            actions.appendChild(addButton);
+
+
+            // ADD PRODUCT DETAILS
+
+            body.appendChild(title);
+
+            body.appendChild(categoryText);
+
+            body.appendChild(priceText);
+
+            body.appendChild(descriptionText);
+
+
+            // PRODUCT QUANTITY
+
+            if (
+              product.quantity !== null &&
+              product.quantity !== undefined
+            ) {
+
+              const stock =
+                document.createElement("p");
+
+              stock.textContent =
+                "Quantity: " + product.quantity;
+
+              body.appendChild(stock);
+
+            }
+
+
+            body.appendChild(actions);
+
+            card.appendChild(img);
+
+            card.appendChild(body);
+
+            grid.appendChild(card);
+
+          });
+
+        }
+
+
+        // CATEGORY FILTER
+
+        filtersContainer.addEventListener(
+          "click",
+          function (event) {
+
+            const button =
+              event.target.closest("button");
+
+            if (
+              !button ||
+              !filtersContainer.contains(button)
+            ) {
+              return;
+            }
+
+            currentCategory =
+              button.dataset.category;
+
+            updateActiveButton();
+
+            renderProducts();
+
+          }
+        );
+
+
+        // SEARCH PRODUCTS
+
+        searchInput.addEventListener(
+          "input",
+          function () {
+
+            searchTerm = this.value.trim();
+
+            renderProducts();
+
+          }
+        );
+
+
+        // INITIAL DISPLAY
+
+        if (!categories.includes(currentCategory)) {
+
+          currentCategory = "all";
+
+        }
+
+        updateActiveButton();
+
+        renderProducts();
+
+
+      }
     );
 
-  } else {
+  </script>
 
-    startCart();
+</body>
 
-  }
-
-})();
+</html>
