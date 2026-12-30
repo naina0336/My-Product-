@@ -8,8 +8,30 @@
 
   try {
     cart = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    if (!Array.isArray(cart)) cart = [];
   } catch (error) {
     cart = [];
+  }
+
+  // GET PRODUCTS FROM THE WEBSITE
+  function getProducts() {
+    if (typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS)) {
+      return PRODUCTS;
+    }
+
+    if (typeof products !== "undefined" && Array.isArray(products)) {
+      return products;
+    }
+
+    if (Array.isArray(window.PRODUCTS)) {
+      return window.PRODUCTS;
+    }
+
+    if (Array.isArray(window.products)) {
+      return window.products;
+    }
+
+    return [];
   }
 
   function saveCart() {
@@ -18,17 +40,17 @@
     renderCart();
   }
 
-  function getProducts() {
-    return typeof products !== "undefined" ? products : [];
-  }
-
+  // ADD PRODUCT TO CART
   function addToCart(productId) {
     const product = getProducts().find(
       p => String(p.id) === String(productId)
     );
 
     if (!product) {
-      alert("Product could not be found.");
+      console.error("Product not found:", productId);
+      console.log("Available products:", getProducts());
+
+      alert("Product could not be found. Please refresh the page and try again.");
       return;
     }
 
@@ -51,6 +73,7 @@
     openCart();
   }
 
+  // UPDATE PRODUCT QUANTITY
   function updateQuantity(productId, change) {
     const item = cart.find(
       p => String(p.id) === String(productId)
@@ -69,6 +92,7 @@
     saveCart();
   }
 
+  // REMOVE PRODUCT
   function removeItem(productId) {
     cart = cart.filter(
       p => String(p.id) !== String(productId)
@@ -77,6 +101,7 @@
     saveCart();
   }
 
+  // UPDATE CART COUNTER
   function updateCartCount() {
     const count = cart.reduce(
       (sum, item) => sum + item.quantity, 0
@@ -89,6 +114,7 @@
     }
   }
 
+  // OPEN CART
   function openCart() {
     const panel = document.getElementById("cart-panel");
     const overlay = document.getElementById("cart-overlay");
@@ -97,6 +123,7 @@
     if (overlay) overlay.classList.add("cart-overlay-open");
   }
 
+  // CLOSE CART
   function closeCart() {
     const panel = document.getElementById("cart-panel");
     const overlay = document.getElementById("cart-overlay");
@@ -105,6 +132,7 @@
     if (overlay) overlay.classList.remove("cart-overlay-open");
   }
 
+  // DISPLAY CART ITEMS
   function renderCart() {
     const content = document.getElementById("cart-items");
     const totalCount = document.getElementById("cart-total-count");
@@ -150,6 +178,7 @@
       minus.type = "button";
       minus.textContent = "−";
       minus.setAttribute("aria-label", "Decrease quantity");
+
       minus.addEventListener("click", () => {
         updateQuantity(item.id, -1);
       });
@@ -161,6 +190,7 @@
       plus.type = "button";
       plus.textContent = "+";
       plus.setAttribute("aria-label", "Increase quantity");
+
       plus.addEventListener("click", () => {
         updateQuantity(item.id, 1);
       });
@@ -169,6 +199,7 @@
       remove.type = "button";
       remove.textContent = "Remove";
       remove.className = "cart-remove";
+
       remove.addEventListener("click", () => {
         removeItem(item.id);
       });
@@ -189,6 +220,7 @@
     window.location.href = "checkout.html";
   }
 
+  // ADD BUTTONS TO PRODUCT CARDS
   function addButtonsToProducts() {
     document.querySelectorAll(".product-card").forEach(card => {
       if (card.querySelector(".add-to-cart")) return;
@@ -205,6 +237,7 @@
       if (!productId) return;
 
       const button = document.createElement("button");
+
       button.type = "button";
       button.className = "btn btn-primary btn-sm add-to-cart";
       button.textContent = "Add to Cart";
@@ -220,6 +253,7 @@
     });
   }
 
+  // CREATE CART INTERFACE
   function createCartInterface() {
     if (document.getElementById("cart-panel")) return;
 
@@ -416,13 +450,14 @@
     renderCart();
   }
 
+  // START CART
   function startCart() {
     createCartInterface();
     addButtonsToProducts();
 
-    const observer = new MutationObserver(
-      addButtonsToProducts
-    );
+    const observer = new MutationObserver(() => {
+      addButtonsToProducts();
+    });
 
     observer.observe(document.body, {
       childList: true,
