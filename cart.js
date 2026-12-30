@@ -3,7 +3,6 @@
 
 (function () {
   const STORAGE_KEY = "tehreemBuildingMaterialCart";
-  const WHATSAPP_NUMBER = "971525561330";
 
   let cart = [];
 
@@ -24,14 +23,18 @@
   }
 
   function addToCart(productId) {
-    const product = getProducts().find(p => p.id === productId);
+    const product = getProducts().find(
+      p => String(p.id) === String(productId)
+    );
 
     if (!product) {
       alert("Product could not be found.");
       return;
     }
 
-    const existing = cart.find(item => item.id === productId);
+    const existing = cart.find(
+      item => String(item.id) === String(productId)
+    );
 
     if (existing) {
       existing.quantity += 1;
@@ -49,38 +52,57 @@
   }
 
   function updateQuantity(productId, change) {
-    const item = cart.find(p => p.id === productId);
+    const item = cart.find(
+      p => String(p.id) === String(productId)
+    );
+
     if (!item) return;
 
     item.quantity += change;
 
     if (item.quantity <= 0) {
-      cart = cart.filter(p => p.id !== productId);
+      cart = cart.filter(
+        p => String(p.id) !== String(productId)
+      );
     }
 
     saveCart();
   }
 
   function removeItem(productId) {
-    cart = cart.filter(p => p.id !== productId);
+    cart = cart.filter(
+      p => String(p.id) !== String(productId)
+    );
+
     saveCart();
   }
 
   function updateCartCount() {
-    const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const count = cart.reduce(
+      (sum, item) => sum + item.quantity, 0
+    );
+
     const counter = document.getElementById("cart-count");
 
-    if (counter) counter.textContent = count;
+    if (counter) {
+      counter.textContent = count;
+    }
   }
 
   function openCart() {
-    document.getElementById("cart-panel").classList.add("cart-open");
-    document.getElementById("cart-overlay").classList.add("cart-overlay-open");
+    const panel = document.getElementById("cart-panel");
+    const overlay = document.getElementById("cart-overlay");
+
+    if (panel) panel.classList.add("cart-open");
+    if (overlay) overlay.classList.add("cart-overlay-open");
   }
 
   function closeCart() {
-    document.getElementById("cart-panel").classList.remove("cart-open");
-    document.getElementById("cart-overlay").classList.remove("cart-overlay-open");
+    const panel = document.getElementById("cart-panel");
+    const overlay = document.getElementById("cart-overlay");
+
+    if (panel) panel.classList.remove("cart-open");
+    if (overlay) overlay.classList.remove("cart-overlay-open");
   }
 
   function renderCart() {
@@ -89,12 +111,17 @@
 
     if (!content) return;
 
-    totalCount.textContent = cart.reduce(
+    const count = cart.reduce(
       (sum, item) => sum + item.quantity, 0
     );
 
+    if (totalCount) {
+      totalCount.textContent = count;
+    }
+
     if (cart.length === 0) {
-      content.innerHTML = "<p class='cart-empty'>Your cart is empty.</p>";
+      content.innerHTML =
+        "<p class='cart-empty'>Your cart is empty.</p>";
       return;
     }
 
@@ -120,22 +147,31 @@
       controls.className = "cart-controls";
 
       const minus = document.createElement("button");
+      minus.type = "button";
       minus.textContent = "−";
       minus.setAttribute("aria-label", "Decrease quantity");
-      minus.addEventListener("click", () => updateQuantity(item.id, -1));
+      minus.addEventListener("click", () => {
+        updateQuantity(item.id, -1);
+      });
 
       const quantity = document.createElement("span");
       quantity.textContent = item.quantity;
 
       const plus = document.createElement("button");
+      plus.type = "button";
       plus.textContent = "+";
       plus.setAttribute("aria-label", "Increase quantity");
-      plus.addEventListener("click", () => updateQuantity(item.id, 1));
+      plus.addEventListener("click", () => {
+        updateQuantity(item.id, 1);
+      });
 
       const remove = document.createElement("button");
+      remove.type = "button";
       remove.textContent = "Remove";
       remove.className = "cart-remove";
-      remove.addEventListener("click", () => removeItem(item.id));
+      remove.addEventListener("click", () => {
+        removeItem(item.id);
+      });
 
       controls.append(minus, quantity, plus, remove);
       row.append(details, controls);
@@ -143,40 +179,29 @@
     });
   }
 
+  // GO TO CHECKOUT PAGE
   function checkoutWhatsApp() {
     if (cart.length === 0) {
       alert("Your cart is empty.");
       return;
     }
 
-    let message = "Hello, I would like to enquire about this order:%0A%0A";
-
-    cart.forEach(item => {
-      message +=
-        encodeURIComponent(item.name) +
-        " - Quantity: " + item.quantity +
-        (item.price ? " - " + encodeURIComponent(item.price) : "") +
-        "%0A";
-    });
-
-    message += "%0APlease confirm availability and the total price.";
-
-    window.open(
-      "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + message,
-      "_blank",
-      "noopener"
-    );
+    window.location.href = "checkout.html";
   }
 
   function addButtonsToProducts() {
     document.querySelectorAll(".product-card").forEach(card => {
       if (card.querySelector(".add-to-cart")) return;
 
-      const link = card.querySelector('a[href*="product.html?id="]');
+      const link = card.querySelector(
+        'a[href*="product.html?id="]'
+      );
+
       if (!link) return;
 
       const url = new URL(link.href, window.location.href);
       const productId = url.searchParams.get("id");
+
       if (!productId) return;
 
       const button = document.createElement("button");
@@ -184,9 +209,13 @@
       button.className = "btn btn-primary btn-sm add-to-cart";
       button.textContent = "Add to Cart";
 
-      button.addEventListener("click", () => addToCart(productId));
+      button.addEventListener("click", () => {
+        addToCart(productId);
+      });
 
-      const actions = card.querySelector(".card-actions") || card;
+      const actions =
+        card.querySelector(".card-actions") || card;
+
       actions.appendChild(button);
     });
   }
@@ -195,6 +224,7 @@
     if (document.getElementById("cart-panel")) return;
 
     const style = document.createElement("style");
+
     style.textContent = `
       #cart-floating-button {
         position: fixed;
@@ -341,18 +371,32 @@
       <div id="cart-overlay"></div>
 
       <aside id="cart-panel" aria-label="Shopping cart">
+
         <div class="cart-heading">
           <h2>Your Cart</h2>
-          <button id="cart-close" type="button" aria-label="Close cart">×</button>
+
+          <button
+            id="cart-close"
+            type="button"
+            aria-label="Close cart"
+          >×</button>
         </div>
 
-        <p>Items: <strong id="cart-total-count">0</strong></p>
+        <p>
+          Items:
+          <strong id="cart-total-count">0</strong>
+        </p>
 
         <div id="cart-items"></div>
 
-        <button id="cart-checkout" class="cart-checkout" type="button">
-          Checkout on WhatsApp
+        <button
+          id="cart-checkout"
+          class="cart-checkout"
+          type="button"
+        >
+          Continue to Checkout
         </button>
+
       </aside>
     `);
 
@@ -376,7 +420,10 @@
     createCartInterface();
     addButtonsToProducts();
 
-    const observer = new MutationObserver(addButtonsToProducts);
+    const observer = new MutationObserver(
+      addButtonsToProducts
+    );
+
     observer.observe(document.body, {
       childList: true,
       subtree: true
@@ -388,4 +435,5 @@
   } else {
     startCart();
   }
+
 })();
