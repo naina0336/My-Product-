@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Checkout | Tehreem Building Material</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .checkout-container {
+      max-width: 850px;
+      margin: 50px auto;
+      padding: 25px;
+    }
+
+    .checkout-box {
+      background: white;
+      color: #222;
+      padding: 25px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .checkout-box h2 {
+      color: #123D2A;
+    }
+
+    .checkout-options {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+
+    .checkout-options button {
+      padding: 12px 20px;
+      border: 1px solid #123D2A;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .checkout-options button.active {
+      background: #123D2A;
+      color: white;
+    }
+
+    .checkout-form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .checkout-form input,
+    .checkout-form textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+
+    .checkout-submit {
+      padding: 14px;
+      background: #123D2A;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .checkout-message {
+      margin-top: 15px;
+      color: #123D2A;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="site-header"></div>
+
+  <main class="checkout-container">
+
+    <h1>Customer Checkout</h1>
+
+    <div class="checkout-box">
+
+      <h2>How would you like to continue?</h2>
+
+      <div class="checkout-options">
+
+        <button
+          type="button"
+          id="account-button"
+          class="active"
+          onclick="showAccount()"
+        >
+          Sign In / Create Account
+        </button>
+
+        <button
+          type="button"
+          id="guest-button"
+          onclick="showGuest()"
+        >
+          Continue as Guest
+        </button>
+
+      </div>
+
+      <div id="account-section">
+        <h3>Customer Account</h3>
+        <p>Customer sign-in and registration will be connected to Supabase next.</p>
+      </div>
+
+      <div id="guest-section" hidden>
+
+        <h3>Guest Details</h3>
+
+        <form class="checkout-form" id="guest-form">
+
+          <input
+            type="text"
+            id="customer-name"
+            placeholder="Full Name"
+            required
+          >
+
+          <input
+            type="email"
+            id="customer-email"
+            placeholder="Email Address"
+            required
+          >
+
+          <input
+            type="tel"
+            id="customer-phone"
+            placeholder="Phone / WhatsApp Number"
+            required
+          >
+
+          <textarea
+            id="customer-address"
+            placeholder="Delivery Address"
+            rows="4"
+            required
+          ></textarea>
+
+          <button type="submit" class="checkout-submit">
+            Continue
+          </button>
+
+        </form>
+
+        <p class="checkout-message" id="checkout-message"></p>
+
+      </div>
+
+    </div>
+
+    <div class="checkout-box">
+      <h2>Your Order</h2>
+      <div id="checkout-cart"></div>
+    </div>
+
+  </main>
+
+  <script src="header.js"></script>
+  <script src="cart.js"></script>
+
+  <script>
+    function showAccount() {
+      document.getElementById("account-section").hidden = false;
+      document.getElementById("guest-section").hidden = true;
+
+      document.getElementById("account-button").classList.add("active");
+      document.getElementById("guest-button").classList.remove("active");
+    }
+
+    function showGuest() {
+      document.getElementById("account-section").hidden = true;
+      document.getElementById("guest-section").hidden = false;
+
+      document.getElementById("guest-button").classList.add("active");
+      document.getElementById("account-button").classList.remove("active");
+    }
+
+    const savedCart = JSON.parse(
+      localStorage.getItem("tehreemBuildingMaterialCart") || "[]"
+    );
+
+    const checkoutCart = document.getElementById("checkout-cart");
+
+    if (savedCart.length === 0) {
+      checkoutCart.textContent = "Your cart is empty.";
+    } else {
+      savedCart.forEach(item => {
+        const row = document.createElement("p");
+        row.textContent = item.name + " × " + item.quantity;
+        checkoutCart.appendChild(row);
+      });
+    }
+
+    document.getElementById("guest-form").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      document.getElementById("checkout-message").textContent =
+        "Your details are ready. Order submission will be connected in the next step.";
+    });
+  </script>
+
+</body>
+</html>
