@@ -71,9 +71,19 @@
       font-weight: bold;
     }
 
+    .checkout-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .checkout-message {
       margin-top: 15px;
       color: #123D2A;
+      overflow-wrap: anywhere;
+    }
+
+    .checkout-message.error {
+      color: #b00020;
     }
   </style>
 </head>
@@ -96,7 +106,6 @@
           type="button"
           id="account-button"
           class="active"
-          onclick="showAccount()"
         >
           Sign In / Create Account
         </button>
@@ -104,28 +113,74 @@
         <button
           type="button"
           id="guest-button"
-          onclick="showGuest()"
         >
           Continue as Guest
         </button>
 
       </div>
 
-      <div id="account-section">
+      <!-- CUSTOMER ACCOUNT -->
+
+      <section id="account-section">
+
         <h3>Customer Account</h3>
-        <p>Customer sign-in and registration will be connected to Supabase next.</p>
-      </div>
 
-      <div id="guest-section" hidden>
+        <div class="checkout-options">
+          <button type="button" id="signin-button" class="active">
+            Sign In
+          </button>
 
-        <h3>Guest Details</h3>
+          <button type="button" id="signup-button">
+            Create Account
+          </button>
+        </div>
 
-        <form class="checkout-form" id="guest-form">
+        <form class="checkout-form" id="account-form">
+
+          <input
+            type="email"
+            id="account-email"
+            placeholder="Email Address"
+            autocomplete="email"
+            required
+          >
+
+          <input
+            type="password"
+            id="account-password"
+            placeholder="Password"
+            autocomplete="current-password"
+            minlength="6"
+            required
+          >
+
+          <button
+            type="submit"
+            class="checkout-submit"
+            id="account-submit"
+          >
+            Sign In
+          </button>
+
+        </form>
+
+        <p class="checkout-message" id="account-message"></p>
+
+      </section>
+
+      <!-- CUSTOMER / GUEST DETAILS -->
+
+      <section id="details-section" hidden>
+
+        <h3>Customer Details</h3>
+
+        <form class="checkout-form" id="details-form">
 
           <input
             type="text"
             id="customer-name"
             placeholder="Full Name"
+            autocomplete="name"
             required
           >
 
@@ -133,6 +188,7 @@
             type="email"
             id="customer-email"
             placeholder="Email Address"
+            autocomplete="email"
             required
           >
 
@@ -140,6 +196,7 @@
             type="tel"
             id="customer-phone"
             placeholder="Phone / WhatsApp Number"
+            autocomplete="tel"
             required
           >
 
@@ -147,70 +204,460 @@
             id="customer-address"
             placeholder="Delivery Address"
             rows="4"
+            autocomplete="street-address"
             required
           ></textarea>
 
-          <button type="submit" class="checkout-submit">
-            Continue
+          <button
+            type="submit"
+            class="checkout-submit"
+            id="place-order-button"
+          >
+            Place Order
           </button>
 
         </form>
 
         <p class="checkout-message" id="checkout-message"></p>
 
-      </div>
+        <button
+          type="button"
+          id="signout-button"
+          hidden
+        >
+          Sign Out
+        </button>
+
+      </section>
 
     </div>
 
+    <!-- ORDER SUMMARY -->
+
     <div class="checkout-box">
+
       <h2>Your Order</h2>
+
       <div id="checkout-cart"></div>
+
     </div>
 
   </main>
 
   <script src="header.js"></script>
-  <script src="cart.js"></script>
+
+  <!-- Supabase connection -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
 
   <script>
-    function showAccount() {
-      document.getElementById("account-section").hidden = false;
-      document.getElementById("guest-section").hidden = true;
 
-      document.getElementById("account-button").classList.add("active");
-      document.getElementById("guest-button").classList.remove("active");
+    const accountSection =
+      document.getElementById("account-section");
+
+    const detailsSection =
+      document.getElementById("details-section");
+
+    const accountButton =
+      document.getElementById("account-button");
+
+    const guestButton =
+      document.getElementById("guest-button");
+
+    const accountForm =
+      document.getElementById("account-form");
+
+    const detailsForm =
+      document.getElementById("details-form");
+
+    const accountMessage =
+      document.getElementById("account-message");
+
+    const checkoutMessage =
+      document.getElementById("checkout-message");
+
+    const accountSubmit =
+      document.getElementById("account-submit");
+
+    const placeOrderButton =
+      document.getElementById("place-order-button");
+
+    const signoutButton =
+      document.getElementById("signout-button");
+
+    let accountMode = "signin";
+    let checkoutMode = "account";
+    let savedCart = [];
+
+    const CART_KEY = "tehreemBuildingMaterialCart";
+
+    function getCart() {
+      try {
+        const cart = JSON.parse(
+          localStorage.getItem(CART_KEY) || "[]"
+        );
+
+        return Array.isArray(cart) ? cart : [];
+
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function showMessage(element, message, isError = false) {
+      element.textContent = message;
+      element.classList.toggle("error", isError);
+    }
+
+    function displayCart() {
+
+      savedCart = getCart();
+
+      const checkoutCart =
+        document.getElementById("checkout-cart");
+
+      checkoutCart.replaceChildren();
+
+      if (savedCart.length === 0) {
+        checkoutCart.textContent = "Your cart is empty.";
+        return;
+      }
+
+      savedCart.forEach(item => {
+
+        const row = document.createElement("p");
+
+        row.textContent =
+          item.name + " × " + item.quantity;
+
+        checkoutCart.appendChild(row);
+
+      });
+
+    }
+
+    function showAccount() {
+
+      checkoutMode = "account";
+
+      accountSection.hidden = false;
+      detailsSection.hidden = true;
+
+      accountButton.classList.add("active");
+      guestButton.classList.remove("active");
+
     }
 
     function showGuest() {
-      document.getElementById("account-section").hidden = true;
-      document.getElementById("guest-section").hidden = false;
 
-      document.getElementById("guest-button").classList.add("active");
-      document.getElementById("account-button").classList.remove("active");
+      checkoutMode = "guest";
+
+      accountSection.hidden = true;
+      detailsSection.hidden = false;
+
+      accountButton.classList.remove("active");
+      guestButton.classList.add("active");
+
+      signoutButton.hidden = true;
+
     }
 
-    const savedCart = JSON.parse(
-      localStorage.getItem("tehreemBuildingMaterialCart") || "[]"
-    );
+    accountButton.addEventListener("click", showAccount);
 
-    const checkoutCart = document.getElementById("checkout-cart");
+    guestButton.addEventListener("click", showGuest);
 
-    if (savedCart.length === 0) {
-      checkoutCart.textContent = "Your cart is empty.";
-    } else {
-      savedCart.forEach(item => {
-        const row = document.createElement("p");
-        row.textContent = item.name + " × " + item.quantity;
-        checkoutCart.appendChild(row);
-      });
+    // SWITCH BETWEEN SIGN IN AND SIGN UP
+
+    function setAccountMode(mode) {
+
+      accountMode = mode;
+
+      document.getElementById("signin-button")
+        .classList.toggle("active", mode === "signin");
+
+      document.getElementById("signup-button")
+        .classList.toggle("active", mode === "signup");
+
+      accountSubmit.textContent =
+        mode === "signin" ? "Sign In" : "Create Account";
+
+      document.getElementById("account-password")
+        .autocomplete =
+        mode === "signin" ? "current-password" : "new-password";
+
+      showMessage(accountMessage, "");
+
     }
 
-    document.getElementById("guest-form").addEventListener("submit", function(event) {
+    document.getElementById("signin-button")
+      .addEventListener("click", () => setAccountMode("signin"));
+
+    document.getElementById("signup-button")
+      .addEventListener("click", () => setAccountMode("signup"));
+
+    // CHECK SUPABASE
+
+    if (!window.supabaseClient) {
+
+      showMessage(
+        accountMessage,
+        "Supabase connection not found. Please check supabase.js.",
+        true
+      );
+
+    }
+
+    // SIGN IN / CREATE ACCOUNT
+
+    accountForm.addEventListener("submit", async function(event) {
+
       event.preventDefault();
 
-      document.getElementById("checkout-message").textContent =
-        "Your details are ready. Order submission will be connected in the next step.";
+      if (!window.supabaseClient) {
+        showMessage(accountMessage, "Supabase is not connected.", true);
+        return;
+      }
+
+      const email =
+        document.getElementById("account-email").value.trim();
+
+      const password =
+        document.getElementById("account-password").value;
+
+      accountSubmit.disabled = true;
+
+      showMessage(accountMessage, "Please wait...");
+
+      try {
+
+        let result;
+
+        if (accountMode === "signin") {
+
+          result = await window.supabaseClient.auth
+            .signInWithPassword({
+              email,
+              password
+            });
+
+        } else {
+
+          result = await window.supabaseClient.auth
+            .signUp({
+              email,
+              password
+            });
+
+        }
+
+        if (result.error) {
+          throw result.error;
+        }
+
+        if (accountMode === "signup" && !result.data.session) {
+
+          showMessage(
+            accountMessage,
+            "Account created. Please check your email to confirm your account, then sign in."
+          );
+
+          setAccountMode("signin");
+
+          return;
+
+        }
+
+        showMessage(
+          accountMessage,
+          "Account connected successfully."
+        );
+
+        document.getElementById("customer-email").value = email;
+
+        detailsSection.hidden = false;
+        accountSection.hidden = true;
+
+        signoutButton.hidden = false;
+
+        accountButton.classList.add("active");
+        guestButton.classList.remove("active");
+
+      } catch (error) {
+
+        showMessage(
+          accountMessage,
+          error.message || "Account operation failed.",
+          true
+        );
+
+      } finally {
+
+        accountSubmit.disabled = false;
+
+      }
+
     });
+
+    // PLACE ORDER
+
+    detailsForm.addEventListener("submit", async function(event) {
+
+      event.preventDefault();
+
+      if (!window.supabaseClient) {
+        showMessage(checkoutMessage, "Supabase is not connected.", true);
+        return;
+      }
+
+      savedCart = getCart();
+
+      if (savedCart.length === 0) {
+
+        showMessage(
+          checkoutMessage,
+          "Your cart is empty. Please add products first.",
+          true
+        );
+
+        return;
+
+      }
+
+      const items = savedCart.map(item => ({
+
+        id: Number(item.id),
+        quantity: Number(item.quantity)
+
+      }));
+
+      const validItems = items.every(item =>
+        Number.isSafeInteger(item.id) &&
+        item.id > 0 &&
+        Number.isSafeInteger(item.quantity) &&
+        item.quantity > 0
+      );
+
+      if (!validItems) {
+
+        showMessage(
+          checkoutMessage,
+          "Your cart contains invalid product information. Please add the products again.",
+          true
+        );
+
+        return;
+
+      }
+
+      const customerName =
+        document.getElementById("customer-name").value.trim();
+
+      const customerEmail =
+        document.getElementById("customer-email").value.trim();
+
+      const customerPhone =
+        document.getElementById("customer-phone").value.trim();
+
+      const deliveryAddress =
+        document.getElementById("customer-address").value.trim();
+
+      placeOrderButton.disabled = true;
+
+      showMessage(checkoutMessage, "Submitting your order...");
+
+      try {
+
+        const { data, error } = await window.supabaseClient.rpc(
+          "place_customer_order",
+          {
+            p_customer_name: customerName,
+            p_customer_email: customerEmail,
+            p_customer_phone: customerPhone,
+            p_delivery_address: deliveryAddress,
+            p_items: items
+          }
+        );
+
+        if (error) {
+          throw error;
+        }
+
+        localStorage.removeItem(CART_KEY);
+
+        displayCart();
+
+        detailsForm.reset();
+
+        showMessage(
+          checkoutMessage,
+          "Your order was submitted successfully! Order number: " + data
+        );
+
+      } catch (error) {
+
+        showMessage(
+          checkoutMessage,
+          error.message || "Could not submit your order. Please try again.",
+          true
+        );
+
+      } finally {
+
+        placeOrderButton.disabled = false;
+
+      }
+
+    });
+
+    // SIGN OUT
+
+    signoutButton.addEventListener("click", async function() {
+
+      const { error } =
+        await window.supabaseClient.auth.signOut();
+
+      if (error) {
+
+        showMessage(checkoutMessage, error.message, true);
+        return;
+
+      }
+
+      detailsSection.hidden = true;
+      accountSection.hidden = false;
+
+      signoutButton.hidden = true;
+
+      showMessage(accountMessage, "You have signed out.");
+
+    });
+
+    // INITIAL PAGE SETUP
+
+    displayCart();
+
+    async function checkExistingSession() {
+
+      if (!window.supabaseClient) return;
+
+      const { data, error } =
+        await window.supabaseClient.auth.getSession();
+
+      if (error || !data.session) return;
+
+      document.getElementById("customer-email").value =
+        data.session.user.email || "";
+
+      accountSection.hidden = true;
+      detailsSection.hidden = false;
+
+      signoutButton.hidden = false;
+
+    }
+
+    checkExistingSession();
+
   </script>
 
 </body>
